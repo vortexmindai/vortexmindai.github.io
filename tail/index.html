@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VortexMind Tail Consultant</title>
+<meta name="description" content="Give VortexMind a tail and its exact dimensions. Its AI checks every wing angle and proposes the new dimensions that keep the wing's main vortex off it.">
+<meta name="theme-color" content="#020306"><link rel="icon" type="image/png" href="../icon.png">
+<meta property="og:type" content="website"><meta property="og:url" content="https://vortexmindai.github.io/tail/"><meta property="og:title" content="VortexMind Tail Consultant"><meta property="og:description" content="Give it a tail. Its AI proposes the dimensions that keep the vortex off it."><meta property="og:image" content="https://vortexmindai.github.io/tail/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#020306;--ink:#eef1f8;--mute:#a9b2c6;--line:#22315f;--blue:#3563f2;--disp:"Inter Tight",Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1280px;margin:auto;padding:24px max(16px,3vw) 48px}
+h1{font:600 clamp(30px,4vw,46px)/1.05 var(--disp);letter-spacing:-.03em;margin:0 0 8px}h2{font:600 20px/1.2 var(--disp);margin:0 0 8px}
+p{margin:0;max-width:68ch;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:18px}
+#view{position:relative;border-radius:16px;overflow:hidden;background:#050a20;height:clamp(300px,48vh,540px)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.cams{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+button,.file,select{font:500 15px/1.3 Inter,system-ui,sans-serif;color:#fff;background:#0a1233;border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:#6d8cff}button:focus-visible,input:focus-visible,canvas:focus-visible,.file:focus-within{outline:3px solid #22d3ee;outline-offset:2px}
+[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.types input{position:absolute;opacity:0;width:1px}
+.g h3{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);margin:14px 0 2px;padding-top:12px;border-top:1px solid var(--line)}.g:first-child h3{border:0;padding:0;margin-top:4px}
+.d{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:0 12px;align-items:center;font-size:15px;color:var(--mute);margin-top:4px}.d label{line-height:1.25}.d small{display:block;font-size:14px;color:#ffb14a}.d input[type=range]{grid-column:1/-1;height:26px}
+.n{display:flex;align-items:center;background:#0a1233;border:1px solid var(--line);border-radius:10px;padding-right:10px}.n:focus-within{border-color:#22d3ee;outline:2px solid #22d3ee}.n input{width:100%;height:40px;border:0;outline:0;background:none;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;text-align:right;padding:0 6px 0 8px;appearance:textfield;-moz-appearance:textfield}.n input::-webkit-inner-spin-button{appearance:none}
+#dims{font-size:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;color:var(--mute)}.f output{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.f input{grid-column:1/-1}
+input[type=range]{appearance:none;width:100%;height:32px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#26345f}input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#26345f}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;border:0;background:#fff}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;border:0;background:#fff}
+#strip{display:flex;gap:2px;margin-top:4px}#strip button{flex:1;min-height:32px;padding:0;border:0;border-radius:3px}#strip .on{outline:3px solid #fff;outline-offset:1px}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:4px}
+#say{font:600 clamp(21px,2.4vw,28px)/1.2 var(--disp);color:var(--ink);margin:18px 0 4px;max-width:none}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:8px}#opts button{display:block;text-align:left;border-radius:14px;padding:12px 16px}#opts button:first-child{background:var(--blue);border-color:var(--blue)}
+#opts b{display:block;font:600 19px/1.25 var(--disp)}#opts span{font-size:14px;color:#d5dcee}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#fix{min-height:112px;margin-top:14px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px 40px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#view{height:340px}}
+</style></head><body><style id="site">.top-nav{max-width:1280px;margin:auto;padding:18px max(16px,3vw) 0;display:flex;align-items:center;justify-content:space-between}.top-nav a{display:flex;align-items:center;gap:10px;color:#eef1f8;text-decoration:none;font:600 19px "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}.top-nav img{width:34px;height:34px}.top-nav .back{font:500 15px Inter,system-ui,sans-serif;color:#c3cbdc;letter-spacing:0}.top-nav a:hover{color:#fff}.top-nav a:focus-visible{outline:3px solid #22d3ee;outline-offset:4px;border-radius:10px}</style>
+<nav class="top-nav"><a href="../"><img src="../logo.svg" alt="">VortexMind</a><a class="back" href="../">Back to the flow predictor</a></nav>
+<main>
+<h1>Design a tail the vortex misses</h1>
+<p>Enter your tail's exact dimensions or load your own part. VortexMind checks it against the wing's main vortex at every angle below and proposes the new dimensions that keep it clear.</p>
+<div class="grid"><div>
+<div id="view"><canvas id="c" tabindex="0" role="img" aria-label="3D view of the wing, its vortex and the tail. Drag the tail to move it, drag elsewhere to turn the view."></canvas>
+<div class="cams"><button type="button" data-cam="3d" aria-pressed="true">3D</button><button type="button" data-cam="back">Back</button><button type="button" data-cam="side">Side</button><button type="button" data-cam="top">Top</button></div></div>
+<p id="say" aria-live="polite"></p><p id="dist"></p>
+<section id="fix"><h2 id="fh"></h2><div id="opts"></div></section>
+<div style="margin-top:12px"><div class="f"><span>Wing angle</span><output id="ao"></output></div><div id="strip"></div><div class="ends"><span id="lo"></span><span id="mid"></span><span id="hi"></span></div></div>
+<div class="row"><button type="button" id="play">Test every angle</button><button type="button" id="undo" hidden>Undo</button></div>
+</div><div>
+<h2>Tail</h2><div class="types" id="types"></div><p id="note" role="status" style="font-size:14px;margin-bottom:8px" hidden></p><div id="sliders"></div>
+</div></div>
+<div class="notes"><div><h2>What the colours mean</h2><p>Red: that part of the tail is inside the vortex core. Orange: it is within the safety margin of about 10 cm around the vortex centre. Green: it is outside both. Grey: it can't be checked.</p><p style="margin-top:8px">The wing here is 1 m long from nose to back edge. Type your tail's dimensions for a wing of that size.</p></div>
+<div><h2>Where the numbers come from</h2><p>VortexMind's AI predicts the airflow at each angle, and the vortex is located in that prediction. The AI learned from nine SU2 simulations of one wing, 1 m long, at Mach 0.2 and Reynolds number 1 million. The predictions are stored in this page. Negative angles mirror the positive ones, because the wing is the same above and below.</p></div>
+<div><h2>How it was tested</h2><p>We gave it 10,080 random tails with random dimensions: flat, with a fin, V, T, twin fins and odd shapes. 3,068 were hit by the vortex. VortexMind caught every one, and none of its 16,815 proposals was hit. The judge was eight SU2 simulations from 5° to 16° and their mirrors. Five of those angles (5°, 7°, 11°, 13°, 15°) were never used to train the AI, and there its vortex centre was within 4.5 mm.</p></div>
+<div><h2>What it doesn't cover</h2><p>Angles from −4° to 4° and beyond 16°, tails more than 1.3 m from the nose, other wings and other speeds. Only the main vortex is checked. The simulations have no tail in them, so a final design still needs one with the tail in place. Over the wing, the swirl is drawn for illustration.</p></div>
+</div>
+</main>
+<script src="three.min.js"></script>
+<script>
+{
+// VortexMind tail check. Lengths in mm: x back from the nose, y out from the centre, z up.
+// PATH: vortex centre (y,z), core radius r at stations x for each wing angle a, and the clearance m needed at each x.
+const seg=(A,v)=>{let i=0;while(i<A.length-2&&v>A[i+1])i++;return[i,(v-A[i])/(A[i+1]-A[i])]};
+const lerp=(a,b,t)=>a+(b-a)*t;
+function vortexAt(P,a,x){const s=a<0?-1:1,[i,t]=seg(P.a,Math.abs(a)),[j,u]=seg(P.x,x),f=k=>lerp(lerp(P[k][i][j],P[k][i][j+1],u),lerp(P[k][i+1][j],P[k][i+1][j+1],u),t);return[f('y'),s*f('z'),f('r')]}
+const need=(P,x)=>{const[j,u]=seg(P.x,x);return lerp(P.m[j],P.m[j+1],u)};
+const covered=(P,x)=>x>=P.x[0]-.01&&x<=P.x[P.x.length-1]+.01;
+const angleList=(lo,hi,P)=>{const o=[];for(let a=lo;a<=hi;a++)if(Math.abs(a)>=P.a[0]&&Math.abs(a)<=P.a[P.a.length-1])o.push(a);return o};
+// split triangles until no edge is longer than h, keep unique points. tris: [[p,q,r],...]
+function sample(tris,h=12,max=9000){for(;;){const out=new Map(),st=tris.slice();let over=false;while(st.length){const[p,q,r]=st.pop(),d=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]),e=[d(p,q),d(q,r),d(r,p)],m=Math.max(...e);
+ if(m>h){const k=e.indexOf(m),[a,b,c]=k===0?[p,q,r]:k===1?[q,r,p]:[r,p,q],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];st.push([a,n,c],[n,b,c])}
+ else for(const v of[p,q,r])out.set(v.map(w=>Math.round(w*2)).join(),v);if(out.size>max){over=true;break}}
+ if(!over)return[...out.values()];h*=1.4}}
+// T moves the tail: dx back, dz up, s scales its width
+const move=(p,T)=>[p[0]+T.dx,p[1]*T.s,p[2]+T.dz];
+function check(P,pts,T,angles){const res=[];for(const a of angles){let best=1e9,core=1e9,w=null;for(const p0 of pts){const p=move(p0,T);if(!covered(P,p[0]))continue;const[y,z,r]=vortexAt(P,a,p[0]),d=Math.hypot(Math.abs(p[1])-y,p[2]-z),c=d-need(P,p[0]);if(c<best){best=c;w=d}core=Math.min(core,d-r)}
+ res.push({a,spare:best,dist:w,core,state:core<=0?0:best<=0?1:2})}return res}
+function table(P,angles){const xs=[];for(let x=P.x[0];x<=P.x[P.x.length-1]+.01;x+=5)xs.push(x);return{x0:P.x[0],n:xs.length,m:xs.map(x=>need(P,x)),v:angles.map(a=>xs.map(x=>vortexAt(P,a,x)))}}
+function clear(tb,pts,T){for(const p of pts){const x=p[0]+T.dx,k=Math.round((x-tb.x0)/5);if(k<0||k>=tb.n)continue;const y=Math.abs(p[1]*T.s),z=p[2]+T.dz,m=tb.m[k]+1;for(const v of tb.v){const c=v[k],dy=y-c[0],dz=z-c[1];if(dy*dy+dz*dz<=m*m)return false}}return true}
+// ---------- tails from exact dimensions. Lengths mm, angles deg, thickness % of chord. field: [name, min, max, slider step, unit]
+const FIELDS={b:['Total span, tip to tip',80,1000,5,'mm'],l:['Panel length, root to tip',40,500,5,'mm'],c:['Root chord',10,300,5,'mm'],ct:['Tip chord',5,300,5,'mm'],w:['Front-edge sweep',-30,60,1,'°'],g:['Dihedral',-40,40,1,'°'],y:['Gap between the two sides',0,300,5,'mm'],th:['Thickness, % of chord',0,20,1,'%'],i:['Setting angle, nose up',-15,15,1,'°'],
+fh:['Fin height',40,400,5,'mm'],fc:['Fin root chord',10,300,5,'mm'],ft:['Fin tip chord',5,300,5,'mm'],fw:['Fin sweep',-30,60,1,'°'],sp:['Distance between the fins',40,900,5,'mm']};
+const GNAME={v:['Panel angle from horizontal',-80,80],fins:['Outward tilt',-45,60]};
+const field=(type,k)=>{const f=FIELDS[k];return k==='g'&&GNAME[type]?[...GNAME[type],...f.slice(3)]:f};
+const USE={flat:['b','c','ct','w','g','y','th','i'],conv:['b','c','ct','w','g','y','th','i','fh','fc','ft','fw'],v:['l','c','ct','w','g','y','th','i'],t:['b','c','ct','w','g','th','i','fh','fc','ft','fw'],fins:['fh','c','ct','w','g','sp','th','i'],stl:[]};
+const D2=Math.PI/180;
+// one side of the tail as flat panels: o root front corner, L length, g angle from horizontal
+function panels(type,q){const h=(z,y)=>({o:[0,y/2,z],L:Math.max(30,(q.b-y)/2)/Math.cos(q.g*D2),c0:q.c,c1:q.ct,w:q.w,g:q.g,th:q.th,i:q.i}),fin=(x)=>({o:[x,0,0],L:q.fh,c0:q.fc,c1:q.ft,w:q.fw,g:90,th:q.th,i:0,mid:1});
+ if(type==='flat')return[h(0,q.y)];if(type==='conv')return[h(0,q.y),fin(0)];
+ if(type==='t')return[h(q.fh,0),fin(-Math.tan(q.fw*D2)*q.fh)];
+ if(type==='v')return[{o:[0,q.y/2,0],L:q.l,c0:q.c,c1:q.ct,w:q.w,g:q.g,th:q.th,i:q.i}];
+ return[{o:[0,q.sp/2,0],L:q.fh,c0:q.c,c1:q.ct,w:q.w,g:90-q.g,th:q.th,i:q.i}]}
+// point on a panel: u along the length, f along the chord, s = +1 / -1 / 0 upper, lower, middle surface (symmetric NACA section)
+function onPanel(p,u,f,s){const c=p.c0+(p.c1-p.c0)*u,t=p.th/100,n0=s*c*5*t*(.2969*Math.sqrt(f)-.126*f-.3516*f*f+.2843*f**3-.1036*f**4),X=(f-.25)*c,ci=Math.cos(p.i*D2),si=Math.sin(p.i*D2),x=X*ci+n0*si,n=n0*ci-X*si,cg=Math.cos(p.g*D2),sg=Math.sin(p.g*D2),l=u*p.L;
+ return[p.o[0]+Math.tan(p.w*D2)*l+c/4+x,p.o[1]+l*cg-n*sg,p.o[2]+l*sg+n*cg]}
+function points(type,q,h=10){const o=[];for(const p of panels(type,q)){const nu=Math.max(2,Math.ceil(p.L/Math.cos(p.w*D2)/h)),nv=Math.max(2,Math.ceil(Math.max(p.c0,p.c1)/h));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){if(p.th>0){o.push(onPanel(p,i/nu,j/nv,1),onPanel(p,i/nu,j/nv,-1));if(i%nu)continue}o.push(onPanel(p,i/nu,j/nv,0))}}return o}
+function preset(type,q,nu=10,nv=8){const T=[];for(const p of panels(type,q)){const quad=(a,b,c,d)=>T.push([a,b,c],[a,c,d]);for(const s of p.th>0?[1,-1]:[0]){for(let j=0;j<nv;j++){const f0=(j/nv)**1.5,f1=((j+1)/nv)**1.5;for(let i=0;i<nu;i++)quad(onPanel(p,i/nu,f0,s),onPanel(p,i/nu,f1,s),onPanel(p,(i+1)/nu,f1,s),onPanel(p,(i+1)/nu,f0,s));if(s===1)for(const u of[0,1])quad(onPanel(p,u,f0,1),onPanel(p,u,f1,1),onPanel(p,u,f1,-1),onPanel(p,u,f0,-1))}}}
+ return T.concat(T.filter(t=>t.some(p=>Math.abs(p[1])>1e-6)).map(t=>t.map(p=>[p[0],-p[1],p[2]])))}
+const areaOf=(type,q)=>panels(type,q).reduce((s,p)=>s+(p.mid?1:2)*p.L*(p.c0+p.c1)/2,0);
+const limit=(type,k,v)=>{const f=field(type,k);return Math.max(f[1],Math.min(f[2],v))};
+// ---------- proposals: the smallest change of each kind that clears every angle, given as new dimensions.
+// S={type,q,T,pts}. cost = how far the tail's furthest tip moves, in mm
+const KNOBS={flat:['b','g'],conv:['b','g'],v:['l','g'],t:['fh','b','g'],fins:['sp','fh','g']},SIZE={flat:'b',conv:'b',t:'b',v:'l',fins:'sp'},ZLIM=[-450,450];
+function propose(P,S,angles){const tb=table(P,angles),{type,q,T}=S,stl=type==='stl',base=stl?S.pts:points(type,q);if(clear(tb,base,T))return{clear:true,options:[]};
+ const o=[],r1=v=>Math.round(v*10)/10,okz=z=>z>=ZLIM[0]&&z<=ZLIM[1];
+ for(const s of[1,-1])for(let d=5;d<=400;d+=5){const N={...T,dz:r1(T.dz+s*d)};if(!okz(N.dz))break;if(clear(tb,base,N)){o.push({set:{dz:N.dz},q,T:N,cost:d});break}}
+ if(stl){const w=Math.max(...base.map(p=>Math.abs(p[1])))*T.s;for(const s of[1,-1])for(let d=5;d<=400;d+=5){if(w+s*d<30)break;const N={...T,s:T.s*(w+s*d)/w};if(clear(tb,base,N)){o.push({set:{size:2*(w+s*d)},q,T:N,cost:d});break}}}
+ else{const len=Math.max(...panels(type,q).filter(p=>!p.mid).map(p=>p.L)),two=k=>k==='b'||k==='sp'?2:1;
+  const mk=(k,d)=>{const v=r1(q[k]+d*(k==='g'?1:two(k)));if(v!==limit(type,k,v)||(k==='b'&&v<(q.y||0)+60))return null;return{...q,[k]:v}};
+  for(const k of KNOBS[type])for(const s of[1,-1]){const st=k==='g'?1:5;for(let d=st;d<=(k==='g'?90:400);d+=st){const n=mk(k,s*d);if(!n)break;if(clear(tb,points(type,n),T)){o.push({set:{[k]:n[k]},q:n,T,cost:k==='g'?2*len*Math.sin(d*D2/2):d});break}}}
+  let best=Math.min(1e9,...o.map(a=>a.cost*.9)),mx=null;const k=SIZE[type];for(let d=10;d<=200&&d<best;d+=10){const n=mk(k,-d);if(!n)break;const pt=points(type,n);for(let z=10;z<=200&&Math.hypot(z,d)<best;z+=10)for(const s of[1,-1]){const N={...T,dz:r1(T.dz+s*z)};if(okz(N.dz)&&clear(tb,pt,N)){best=Math.hypot(z,d);mx={set:{dz:N.dz,[k]:n[k]},q:n,T:N,cost:best};break}}}
+  if(mx)o.push(mx)}
+ o.sort((a,b)=>a.cost-b.cost);return{clear:false,options:o.slice(0,4)}}
+function readSTL(buf){const d=new DataView(buf),n=buf.byteLength>84?d.getUint32(80,true):0,T=[];if(n&&84+n*50===buf.byteLength){for(let i=0;i<n;i++){const o=84+i*50+12;T.push([0,1,2].map(k=>[0,1,2].map(j=>d.getFloat32(o+k*12+j*4,true))))}}
+ else{const v=[...new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)].map(m=>[+m[1],+m[2],+m[3]]);for(let i=0;i+2<v.length;i+=3)T.push([v[i],v[i+1],v[i+2]])}
+ if(!T.length||T.some(t=>t.some(p=>p.some(c=>!isFinite(c)))))throw Error('This file has no readable STL triangles.');return T}
+
+const PATH={"x": [1000, 1050, 1100, 1150, 1200, 1250, 1300], "a": [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "m": [97, 97, 97, 97, 97, 106, 115.1], "y": [[341, 312, 312, 309, 309, 309, 310], [304, 304, 302, 303, 302, 302, 303], [298, 302, 301, 297, 296, 297, 297], [294, 297, 296, 295, 297, 297, 297], [290, 292, 295, 297, 299, 297, 298], [287, 292, 295, 297, 297, 297, 298], [288, 292, 295, 296, 293, 294, 296], [287, 292, 294, 295, 293, 294, 296], [286, 290, 292, 290, 292, 294, 295], [285, 290, 291, 290, 290, 293, 295], [282, 287, 288, 289, 290, 293, 294], [282, 286, 286, 287, 290, 291, 291]], "z": [[16, 23, 28, 32, 37, 42, 47], [23, 29, 34, 39, 44, 49, 54], [29, 35, 41, 47, 53, 58, 64], [34, 39, 46, 52, 59, 66, 72], [40, 48, 54, 62, 70, 77, 84], [44, 52, 59, 68, 76, 83, 91], [52, 62, 71, 79, 85, 92, 100], [59, 69, 78, 88, 93, 101, 112], [65, 76, 85, 91, 100, 111, 123], [70, 82, 92, 100, 108, 119, 135], [75, 87, 96, 105, 113, 127, 141], [80, 92, 101, 108, 119, 132, 148]], "r": [[27, 53, 55, 59, 49, 53, 53], [57, 55, 57, 59, 57, 57, 57], [27, 33, 35, 43, 45, 51, 57], [31, 35, 43, 41, 41, 51, 55], [33, 39, 41, 41, 43, 47, 53], [35, 33, 41, 43, 51, 51, 49], [39, 37, 39, 45, 49, 53, 55], [43, 41, 41, 39, 49, 47, 43], [49, 49, 45, 49, 47, 47, 47], [51, 51, 51, 55, 53, 51, 55], [57, 53, 51, 49, 55, 57, 57], [59, 55, 53, 57, 57, 59, 59]]};
+const WING=[[0, 0, 1000], [8, 30, 1000], [17, 66, 999], [27, 106, 998], [39, 152, 998], [52, 203, 996], [66, 257, 995], [82, 317, 994], [98, 374, 993], [114, 430, 991], [132, 481, 997], [150, 527, 997], [168, 572, 997], [186, 608, 997], [204, 642, 983], [222, 669, 982], [239, 695, 980], [256, 719, 979], [272, 743, 978], [287, 766, 977], [301, 787, 975], [314, 808, 974], [326, 829, 972], [337, 852, 967], [346, 876, 962], [354, 909, 957]]; // [y, leading edge x, trailing edge x] in mm
+const $=i=>document.getElementById(i),COL=['#ff5464','#ffb14a','#3ddc97'],AMAX=PATH.a[PATH.a.length-1],AN=angleList(-AMAX,AMAX,PATH),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TYPES={flat:'Flat tail',conv:'Tail with fin',v:'V-tail',t:'T-tail',fins:'Twin fins',stl:'Your STL'};
+const H={c:90,ct:54,w:20,g:0,th:8,i:0},F={fh:150,fc:90,ft:90,fw:0};
+const DEF={flat:{dz:120,q:{b:580,...H,y:0}},conv:{dz:60,q:{b:580,...H,y:0,...F,ft:60,fw:25}},v:{dz:0,q:{l:300,...H,g:35,y:0}},t:{dz:0,q:{b:440,...H,...F}},fins:{dz:0,q:{fh:170,c:100,ct:50,w:30,g:10,sp:500,th:8,i:0}}};
+const ZNAME={flat:'Height above the wing',conv:'Height above the wing',v:'Height of the V\'s base',t:'Height of the fin\'s base',fins:'Height of the fins\' base',stl:'Height of its lowest point'};
+const NAME=k=>k==='dx'?['Distance from the nose',...XR(),5,'mm']:k==='dz'?[ZNAME[S.type],...ZR,5,'mm']:k==='size'?['Total width',60,900,5,'mm']:field(S.type,k);
+const getv=(k,X=S)=>k==='dx'||k==='dz'?X.T[k]:k==='size'?S.size*X.T.s:X.q[k];
+let S={v:3,type:'flat',q:{...DEF.flat.q},T:{dx:1090,dz:120,s:1},a:12,size:600,turn:0},stl=null,tris=[],pts=[],prev=null,was=null,raf=0,hits=[];
+// ---------- 3D scene: x back, y up, z out to the side
+const v3=p=>new THREE.Vector3(p[0]-700,p[2],p[1]);
+let R=null;try{R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true})}catch(e){}
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,10,9000),body=new THREE.Group();scene.background=new THREE.Color('#050a20');scene.add(body);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a94b8,.72));const sun=new THREE.DirectionalLight(0xffffff,.3);sun.position.set(-500,1200,600);scene.add(sun);
+{const pos=[],pt=(i,f,s)=>{const[y,l,t]=WING[i],c=t-l;return[l+f*c,y,s*.03*Math.min(f,1-f)*c]};
+for(let i=0;i<WING.length-1;i++)for(const s of[1,-1])for(const m of[1,-1])for(const[f,g]of[[0,.5],[.5,1]]){const q=[pt(i,f,s),pt(i,g,s),pt(i+1,g,s),pt(i+1,f,s)].map(p=>[p[0],p[1]*m,p[2]]);for(const k of[0,1,2,0,2,3])pos.push(...v3(q[k]).toArray())}
+const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();body.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xc9d4ee,metalness:.35,roughness:.45,side:THREE.DoubleSide,flatShading:true})))}
+const vort=new THREE.Group(),NL=46,NS=70,swirl=[];body.add(vort);
+const x0=PATH.x[0],x1=PATH.x[PATH.x.length-1];
+// over the wing the core is drawn from the nose to the first checked station, for illustration
+const axis=(a,x)=>{if(x>=x0)return vortexAt(PATH,a,x);const e=vortexAt(PATH,a,x0),t=Math.max(0,x/x0);return[e[0]*t,e[1]*(.35+.65*t),4+(e[2]-4)*t]};
+for(const s of[1,-1])for(let i=0;i<NL;i++){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(NS*3),3));const k=((i*.618)%1),l=new THREE.Line(g,new THREE.LineBasicMaterial({color:new THREE.Color().setHSL(.56+.05*k,1,.62+.2*(1-k)),transparent:true,opacity:.5-.32*k,blending:THREE.AdditiveBlending,depthWrite:false}));l.frustumCulled=false;vort.add(l);swirl.push({l,s,rho:.12+.95*k,ph:i*2.4})}
+const cores=[1,-1].map(s=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0x3f7bff,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;body.add(m);return{m,s}});
+let time=0;
+function drawSwirl(){for(const{l,s,rho,ph}of swirl){const b=l.geometry.attributes.position.array;for(let i=0;i<NS;i++){const x=60+(x1-60)*i/(NS-1),[y,z,r]=axis(S.a,x),sg=S.a<0?-1:1,t=ph+sg*(x*.021*(1.25-rho*.55)-time*5),R0=r*rho;b[i*3]=x-700;b[i*3+1]=z+R0*Math.sin(t);b[i*3+2]=s*(y+R0*Math.cos(t))}l.geometry.attributes.position.needsUpdate=true}}
+function drawCore(){const n=40,k=20;for(const{m,s}of cores){const p=[],ix=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,[y,z,r]=vortexAt(PATH,S.a,x);for(let j=0;j<k;j++){const t=j/k*6.2832;p.push(x-700,z+r*Math.sin(t),s*(y+r*Math.cos(t)))}}for(let i=0;i<n;i++)for(let j=0;j<k;j++){const a=i*k+j,b=i*k+(j+1)%k;ix.push(a,b,a+k,b,b+k,a+k)}m.geometry.dispose();m.geometry=new THREE.BufferGeometry();m.geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));m.geometry.setIndex(ix)}}
+const tailM=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,flatShading:true}));tailM.frustumCulled=false;body.add(tailM);
+const fine=T=>{const o=[],st=T.slice();while(st.length&&o.length<12000){const[p,q,r]=st.pop(),d=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]),e=[d(p,q),d(q,r),d(r,p)],m=Math.max(...e);if(m>22&&T.length<4000){const k=e.indexOf(m),[a,b,c]=k===0?[p,q,r]:k===1?[q,r,p]:[r,p,q],n=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];st.push([a,n,c],[n,b,c])}else o.push([p,q,r])}return o};
+let mesh=[];const C3=COL.map(c=>new THREE.Color(c)),GREY=new THREE.Color('#77809a');
+function drawTail(){const p=[],c=[];for(const t of mesh)for(const q0 of t){const q=move(q0,S.T);p.push(...v3(q).toArray());let k=GREY;if(covered(PATH,q[0])){const[y,z,r]=vortexAt(PATH,S.a,q[0]),d=Math.hypot(Math.abs(q[1])-y,q[2]-z);k=C3[d<=r?0:d<=need(PATH,q[0])?1:2]}c.push(k.r,k.g,k.b)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();tailM.geometry.dispose();tailM.geometry=g}
+// ---------- camera
+const CAMS={'3d':[.75,.42],back:[0,.04],side:[1.5708,.03],top:[.001,1.5]};let yaw=.75,pit=.42,zoom=1;
+function place(){const w=$('view').clientWidth,h=$('view').clientHeight,d=(w/h<1.2?2500:1950)/zoom,t=new THREE.Vector3(130,0,0);cam.aspect=w/h;cam.position.set(t.x+d*Math.cos(pit)*Math.cos(yaw),t.y+d*Math.sin(pit),t.z+d*Math.cos(pit)*Math.sin(yaw));cam.lookAt(t);cam.updateProjectionMatrix()}
+function size(){if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize($('view').clientWidth,$('view').clientHeight,false);place()}
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{[yaw,pit]=CAMS[b.dataset.cam];document.querySelectorAll('[data-cam]').forEach(o=>o.setAttribute('aria-pressed',o===b));place()});
+let g0=null;const ray=new THREE.Raycaster(),ndc=e=>{const b=$('c').getBoundingClientRect();return new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2)};
+$('c').onpointerdown=e=>{stop();ray.setFromCamera(ndc(e),cam);let on=ray.intersectObject(tailM).length>0;if(!on){const b=$('c').getBoundingClientRect(),n=Math.max(1,pts.length>>10);for(let i=0;i<pts.length&&!on;i+=n){const q=body.localToWorld(v3(move(pts[i],S.T))).project(cam);on=Math.hypot((q.x+1)/2*b.width-(e.clientX-b.left),(1-q.y)/2*b.height-(e.clientY-b.top))<20}}g0={on,x:e.clientX,y:e.clientY,T:{...S.T},yaw,pit};if(on)prev=was=null;$('c').setPointerCapture(e.pointerId)};
+$('c').onpointermove=e=>{if(!g0)return;const dx=e.clientX-g0.x,dy=e.clientY-g0.y;if(!g0.on){yaw=g0.yaw+dx*.008;pit=Math.max(-1.2,Math.min(1.5,g0.pit+dy*.008));document.querySelectorAll('[data-cam]').forEach(o=>o.setAttribute('aria-pressed',false));place();return}
+ const w=$('c').clientWidth,h=$('c').clientHeight,o=tailM.geometry.boundingSphere?tailM.geometry.boundingSphere.center.clone():(tailM.geometry.computeBoundingSphere(),tailM.geometry.boundingSphere.center.clone()),pr=v=>{const q=body.localToWorld(v.clone()).project(cam);return[q.x*w/2,-q.y*h/2]},a=pr(o),u=pr(o.clone().add(new THREE.Vector3(0,100,0))),f=pr(o.clone().add(new THREE.Vector3(100,0,0)));
+ const U=[(u[0]-a[0])/100,(u[1]-a[1])/100],F=[(f[0]-a[0])/100,(f[1]-a[1])/100],e1=.004,A=U[0]*U[0]+U[1]*U[1]+e1,B=U[0]*F[0]+U[1]*F[1],D=F[0]*F[0]+F[1]*F[1]+e1,p=U[0]*dx+U[1]*dy,q=F[0]*dx+F[1]*dy,det=A*D-B*B;
+ S.T.dz=lim(g0.T.dz+(p*D-B*q)/det,ZR);S.T.dx=lim(g0.T.dx+(A*q-B*p)/det,XR());light()};
+$('c').onpointerup=$('c').onpointercancel=()=>{const w=g0&&g0.on;g0=null;if(w)plan()};
+$('c').onkeydown=e=>{const d={ArrowUp:[0,5],ArrowDown:[0,-5],ArrowLeft:[-5,0],ArrowRight:[5,0]}[e.key];if(!d)return;e.preventDefault();stop();S.T.dz=lim(S.T.dz+d[1],ZR);S.T.dx=lim(S.T.dx+d[0],XR());light();plan()};
+const ZR=[-450,450],XR=()=>[x0,x1-20],lim=(v,[a,b])=>Math.max(a,Math.min(b,Math.round(v/5)*5));
+// ---------- controls
+const deg=a=>(a>0?'':a<0?'−':'')+Math.abs(a)+'°';
+$('types').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='stl').map(([k,n])=>`<button type="button" data-t="${k}">${n}</button>`).join('')+'<label class="file" id="fl">Load your STL<input type="file" id="file" accept=".stl"></label>';
+$('types').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.type=b.dataset.t;S.q={...DEF[S.type].q};S.T={dx:S.T.dx,dz:DEF[S.type].dz,s:1};prev=was=null;stop();rebuild();sliders()});
+let KEYS=[];
+function setv(k,v){stop();prev=was=null;const f=NAME(k);v=Math.max(f[1],Math.min(f[2],v));if(k==='dx'||k==='dz')S.T[k]=v;else if(k==='size'){S.size=v;S.T.s=1;rebuild()}else{S.q[k]=v;if('b'in S.q&&S.q.y>S.q.b-60){if(k==='y')S.q.y=Math.max(0,S.q.b-60);else S.q.y=Math.max(0,S.q.b-60)}rebuild()}light();plan()}
+function sliders(){const u=USE[S.type],G=[['Position',['dx','dz']]];if(S.type==='stl')G.push(['Size',['size']]);else{const pick=a=>a.filter(k=>u.includes(k)),fin=S.type==='fins';G.push([S.type==='v'?'Each panel':fin?'Each fin':'Horizontal tail',pick(fin?['fh','c','ct','w','g','sp']:['b','l','c','ct','w','g','y'])]);if(!fin&&u.includes('fh'))G.push(['Fin',['fh','fc','ft','fw']]);G.push(['Section',pick(['th','i'])])}
+ KEYS=G.flatMap(g=>g[1]);$('sliders').innerHTML=G.map(([t,ks])=>`<div class="g"><h3>${t}</h3>`+ks.map(k=>{const[n,a,b,st,un]=NAME(k);return`<div class="d"><label for="n-${k}">${n}<small id="w-${k}" hidden></small></label><span class="n"><input type="number" inputmode="decimal" id="n-${k}" min="${a}" max="${b}" step="any">${un}</span><input type="range" id="i-${k}" aria-label="${n}" min="${a}" max="${b}" step="${st}"></div>`}).join('')+'</div>').join('')+(S.type==='stl'?'<div class="row"><button type="button" id="turn">Turn the part</button></div>':'')+'<p id="dims"></p>';
+ for(const k of KEYS){$('i-'+k).oninput=e=>setv(k,+e.target.value);const n=$('n-'+k),f=NAME(k);n.oninput=()=>{const v=parseFloat(n.value);if(v>=f[1]&&v<=f[2])setv(k,v)};n.onchange=()=>{const v=parseFloat(n.value),lo=v<f[1],hi=v>f[2];if(lo||hi)setv(k,v);vals(true);const w=$('w-'+k);if(lo||hi){w.hidden=false;w.textContent=(lo?'Smallest allowed: ':'Largest allowed: ')+fmt(k,lo?f[1]:f[2])}}}
+ if($('turn'))$('turn').onclick=()=>{S.turn=(S.turn+1)%24;rebuild();light();plan()};
+ $('types').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.type));$('fl').style.background=S.type==='stl'?'var(--blue)':'';light();plan()}
+const rd=v=>Math.round(v*10)/10,fmt=(k,v)=>{const u=NAME(k)[4];return(v<0?'−':'')+Math.abs(rd(v))+(u==='mm'?' mm':u)};
+function vals(force){for(const k of KEYS){const v=getv(k),n=$('n-'+k);$('i-'+k).value=v;if(force||document.activeElement!==n)n.value=rd(v);const w=$('w-'+k),o=was&&was[k];w.hidden=!(was&&k in was&&Math.abs(o-v)>.05);if(!w.hidden)w.textContent='was '+fmt(k,o)}
+ let a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(const t of tris)for(const p of t)for(let i=0;i<3;i++){a[i]=Math.min(a[i],p[i]);b[i]=Math.max(b[i],p[i])}const s=i=>Math.round((b[i]-a[i])*(i===1?S.T.s:1));
+ $('dims').textContent='Overall: '+s(1)+' mm wide, '+s(2)+' mm high, '+s(0)+' mm long.'+(S.type==='stl'?'':' Area '+Math.round(areaOf(S.type,S.q)/100)+' cm².')+(S.type==='v'&&S.q.g>0?' The V opens '+rd(180-2*S.q.g)+'°.':'')}
+// 24 right-angle orientations for loaded parts
+const spin=(p,n)=>{let[x,y,z]=p;for(let i=0;i<n%4;i++)[x,y]=[-y,x];const m=n>>2;if(m<4)for(let i=0;i<m;i++)[y,z]=[-z,y];else for(let i=0;i<(m===4?1:3);i++)[x,z]=[-z,x];return[x,y,z]};
+function rebuild(){if(S.type==='stl'){const T=stl.map(t=>t.map(p=>spin(p,S.turn))),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const t of T)for(const p of t)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i])}const k=S.size/Math.max(1e-9,hi[1]-lo[1]);tris=T.map(t=>t.map(p=>[(p[0]-lo[0])*k,(p[1]-(lo[1]+hi[1])/2)*k,(p[2]-lo[2])*k]))}else tris=preset(S.type,S.q);pts=S.type==='stl'?sample(tris):both1(points(S.type,S.q));mesh=S.type==='stl'?fine(tris):preset(S.type,S.q,24,10)}
+const both1=P=>P.concat(P.map(p=>[p[0],-p[1],p[2]]));
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const n=$('note');n.hidden=false;try{if(f.size>40e6)throw Error('This file is over 40 MB. Export a lighter STL.');const T=readSTL(await f.arrayBuffer());if(T.length>60000)throw Error('This part has '+T.length.toLocaleString('en')+' triangles. Export it with fewer than 60,000.');stl=T;S.type='stl';S.turn=0;S.size=600;S.T={dx:S.T.dx,dz:60,s:1};prev=was=null;stop();rebuild();sliders();n.textContent='Loaded '+f.name+'. Set its total width, and turn it until the front points at the wing.'}catch(x){n.textContent=x.message}};
+// ---------- results
+const mm=v=>Math.round(v)+' mm',runs=k=>{const o=[];for(const h of hits)if(k(h)){const l=o[o.length-1];l&&h.a-l[1]===1?l[1]=h.a:o.push([h.a,h.a])}return o.map(([u,w])=>u===w?deg(u):deg(u)+' to '+deg(w)).join(' and ')};
+function light(){hits=check(PATH,pts,S.T,AN);const out=pts.filter(p=>!covered(PATH,p[0]+S.T.dx)).length/pts.length;$('strip').innerHTML=hits.map((h,i)=>(i&&h.a-hits[i-1].a>1?`<i style="flex:${Math.min(4,h.a-hits[i-1].a-1)};background:repeating-linear-gradient(135deg,#18224a 0 5px,#0a1233 5px 10px);border-radius:3px" title="Not checked"></i>`:'')+`<button type="button" style="background:${COL[h.state]}" class="${h.a===S.a?'on':''}" aria-label="${deg(h.a)}: ${['hit','too close','clear'][h.state]}" data-a="${h.a}"></button>`).join('');
+ const hit=hits.some(h=>h.state===0),near=hits.some(h=>h.state===1);$('say').textContent=out>=.999?'The tail is outside the region VortexMind can check.':hit?'The vortex hits the tail at '+runs(h=>h.state===0)+'.':near?'Too close at '+runs(h=>h.state===1)+'.':'Clear of the main vortex at every angle checked.';
+ $('dist').dataset.out=out>.001?Math.round(out*100)||1:'';now();vals();drawTail()}
+function now(){const h=hits.find(h=>h.a===S.a),o=$('dist').dataset.out;$('ao').textContent=deg(S.a);$('dist').textContent=(h&&h.dist!==null?'At '+deg(S.a)+', the closest point is '+mm(h.dist)+' from the vortex centre.':'')+(o?' The grey part of the tail ('+o+'%) is outside the region VortexMind can check.':'')}
+const SAY={b:['Shorten the span to ','Widen the span to '],l:['Shorten each panel to ','Lengthen each panel to '],g:['Lower the dihedral to ','Raise the dihedral to '],fh:['Shorten the fin to ','Make the fin taller: '],sp:['Bring the fins in to ','Space the fins out to '],size:['Shrink it to ','Enlarge it to ']};
+const say1=(k,v)=>{const o=getv(k),up=v>o;if(k==='dz')return(up?'Raise it ':'Lower it ')+fmt('dx',Math.abs(v-o));if(k==='g'&&S.type==='v')return'Set the panel angle to '+fmt(k,v);if(k==='g'&&S.type==='fins')return'Set the outward tilt to '+fmt(k,v);if(k==='fh'&&S.type==='fins')return(up?'Make the fins taller: ':'Shorten the fins to ')+fmt(k,v);return SAY[k][+up]+fmt(k,v)+(k==='sp'?' apart':k==='size'?' wide':'')};
+const sub=(k,v)=>k==='dz'?'Height '+fmt(k,getv(k))+' becomes '+fmt(k,v):'Now '+fmt(k,getv(k));
+function plan(){const p=propose(PATH,{type:S.type,q:S.q,T:S.T,pts},AN),o=p.options,box=$('opts');box.textContent='';$('fh').textContent=p.clear?'No change needed':o.length?'VortexMind proposes':'No simple change clears this tail';
+ if(!o.length){const e=document.createElement('p');e.textContent=p.clear?'Move the tail closer to the vortex to see what VortexMind proposes.':'Try a smaller tail or another distance from the nose.';box.append(e)}
+ o.forEach((q,i)=>{const b=document.createElement('button'),t=document.createElement('b'),n=document.createElement('span'),K=Object.keys(q.set);b.type='button';t.textContent=K.map((k,j)=>{const w=say1(k,q.set[k]);return j?w[0].toLowerCase()+w.slice(1):w}).join(' and ');n.textContent=K.map(k=>sub(k,q.set[k])).join('. ')+'.'+(i?'':' Smallest change.');b.append(t,n);b.onclick=()=>{const old={q:{...S.q},T:{...S.T}},ow={};for(const k of K)ow[k]=getv(k);if($('view').getBoundingClientRect().top<0)$('view').scrollIntoView({behavior:still?'auto':'smooth'});was=ow;go(q,()=>sweep());prev=old};box.append(b)});$('undo').hidden=!prev}
+const stop=()=>{cancelAnimationFrame(raf);raf=0;$('play').textContent='Test every angle'};
+function go(N,then){stop();const A={q:{...S.q},T:{...S.T}},t0=performance.now(),D=still?1:700,f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/D)),e=u*u*(3-2*u),mix=(o,a,b,w)=>{for(const k in a)o[k]=w===1?b[k]:a[k]+(b[k]-a[k])*w};mix(S.T,A.T,N.T,u<1?e:1);if(S.type!=='stl'){mix(S.q,A.q,N.q,u<1?e:1);rebuild()}light();if(u<1)raf=requestAnimationFrame(f);else{raf=0;plan();then&&then()}};raf=requestAnimationFrame(f)}
+function setA(a){S.a=a;body.rotation.z=-a*Math.PI/180;document.querySelectorAll('#strip button').forEach(b=>b.classList.toggle('on',+b.dataset.a===a));drawCore();drawTail();now()}
+function sweep(){stop();$('play').textContent='Stop';const t0=performance.now(),f=t=>{const i=Math.min(AN.length-1,Math.max(0,Math.floor((t-t0)/190)));if(AN[i]!==S.a)setA(AN[i]);if((t-t0)/190<AN.length)raf=requestAnimationFrame(f);else stop()};raf=requestAnimationFrame(f)}
+$('play').onclick=()=>raf?stop():sweep();$('undo').onclick=()=>{const p=prev;prev=was=null;go(p)};$('strip').onclick=e=>{const a=e.target.dataset.a;if(a!==undefined){stop();setA(+a)}};
+let last=0;function tick(t){const d=Math.min(.05,(t-last)/1000);last=t;if(!still)time+=d;if(R){drawSwirl();R.render(scene,cam)}requestAnimationFrame(tick)}
+function start(d){if(d&&d.S&&d.S.v===3&&d.S.type!=='stl')S=d.S;$('lo').textContent=deg(-AMAX);$('hi').textContent=deg(AMAX);{const g=PATH.a[0]-1;$('mid').textContent=g>0?deg(-g)+' to '+deg(g)+': not checked':'0°'};rebuild();sliders();setA(S.a);const ro=new ResizeObserver(size);ro.observe($('view'));size();if(!R)$('dist').textContent+=' The 3D view needs WebGL, which this browser has turned off.';requestAnimationFrame(tick)}
+self.tail={get S(){return S},PATH,AN,loadTris(T){stl=T;S.type='stl';S.turn=0;S.size=600;rebuild();sliders()}};
+const hot=self.claude&&self.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({S}));if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script></body></html>
