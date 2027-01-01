@@ -1,16 +1,15 @@
 {
 const $=i=>document.getElementById(i),raw=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const xyz=raw(D.xyz,Int16Array),tri=raw(D.tri,Uint16Array),surf=raw(D.surf,Int16Array),sli=raw(D.slice,Int8Array),mask=raw(D.mask,Uint8Array),nv=D.nv,NY=D.ny,NZ=D.nz,NS=NY*NZ;
+const xyz=raw(D.xyz,Int16Array),tri=raw(D.tri,Uint16Array),surf=raw(D.surf,Int8Array),sli=raw(D.slice,Int8Array),mask=raw(D.mask,Uint8Array),nv=D.nv,NY=D.ny,NZ=D.nz,NS=NY*NZ;
 const RAMP=['1B3FBF','2F6BFF','22D3EE','E8F6FF','FACC15','FF7A1A','FF3B1F'].map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)));
 const ramp=cp=>{const x=Math.max(0,Math.min(5.999,(-cp+.3)/1.6*6)),i=x|0,f=x-i;return RAMP[i].map((c,k)=>c+(RAMP[i+1][k]-c)*f)};
 let A=11;
-const coef=a=>{const x=Math.max(0,Math.min(160,a*10)),i=Math.min(159,x|0),f=x-i;return[1,...D.coef[i].map((c,k)=>c+(D.coef[i+1][k]-c)*f)]};
 const lift=a=>{const x=a*10,i=Math.min(159,x|0);return D.cl[i]+(D.cl[i+1]-D.cl[i])*(x-i)};
-// ---- fields from the model: mean + sum(coefficient x pattern)
+// ---- predicted fields
 const cpS=new Float32Array(nv),F=[0,1,2].map(()=>new Float32Array(NS));
-function field(){const c=coef(A);cpS.fill(0);for(let m=0;m<8;m++){const k=c[m]*D.ss[m],o=m*nv;for(let i=0;i<nv;i++)cpS[i]+=k*surf[o+i]}
- F.forEach((f,j)=>{f.fill(0);for(let m=0;m<8;m++){const k=c[m]*D.cs[m*3+j],o=(m*3+j)*NS;for(let i=0;i<NS;i++)f[i]+=k*sli[o+i]}})}
+function field(){const x=Math.min(A/D.step,D.nf-1.0001),f=x|0,t=x-f;for(const[q,z]of[[f,1-t],[f+1,t]]){const o=q*nv,k=D.ss[q]*z,add=q>f;for(let i=0;i<nv;i++)cpS[i]=(add?cpS[i]:0)+k*surf[o+i];
+ F.forEach((g,j)=>{const n=q*3+j,o=n*NS,k=D.cs[n]*z;for(let i=0;i<NS;i++)g[i]=(add?g[i]:0)+k*sli[o+i]})}}
 // ---- 3D wing
 const cv=$('gl'),gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true});
 let yaw=-2.25,pitch=.52,draw3=()=>{};
@@ -49,7 +48,7 @@ function slice(move){const w=sc.width,h=sc.height,[x,y,W,H]=box();X.imageSmoothi
 // ---- lift chart
 const box2=$('lift');function chart(){const w=box2.clientWidth,h=190,l=8,r=16,t=34,b=26,x=a=>l+a/16*(w-l-r),y=c=>h-b-c/.8*(h-t-b);
  const pts=D.cl.map((c,i)=>x(i/10).toFixed(1)+','+y(c).toFixed(1)).join(' ');
- box2.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Lift against angle"><text x="${l}" y="16" fill="#eef0f4" font-size="15" font-weight="600">Lift coefficient</text><line x1="${l}" x2="${w-r}" y1="${h-b}" y2="${h-b}" stroke="#2f3650"/><polyline points="${pts}" fill="none" stroke="#4f7dff" stroke-width="3"/>${D.su2.map(([a,c,k])=>`<circle cx="${x(a)}" cy="${y(c)}" r="4.5" fill="${k=='test'?'#08090b':'#eef0f4'}" stroke="#eef0f4" stroke-width="2"/>`).join('')}<g font-size="13" fill="#b4bac5"><text x="${l}" y="${h-7}">0°</text><text x="${w-r}" y="${h-7}" text-anchor="end">16°</text><circle cx="${l+5}" cy="${41}" r="4.5" fill="#eef0f4"/><text x="${l+17}" y="${46}">simulation it learned from</text><circle cx="${l+5}" cy="${61}" r="4" fill="#08090b" stroke="#eef0f4" stroke-width="2"/><text x="${l+17}" y="${66}">hidden simulation</text></g><line id="lx" y1="${t-6}" y2="${h-b}" stroke="#22D3EE" stroke-width="1.5"/><circle id="lc" r="8" fill="#22D3EE"/><text id="lt" y="17" fill="#22D3EE" font-size="19" font-weight="700" text-anchor="end" x="${w-r}"></text></svg>`;box2.p=[x,y];mark()}
+ box2.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Lift against angle"><text x="${l}" y="16" fill="#eef0f4" font-size="15" font-weight="600">Lift coefficient</text><line x1="${l}" x2="${w-r}" y1="${h-b}" y2="${h-b}" stroke="#2f3650"/><polyline points="${pts}" fill="none" stroke="#4f7dff" stroke-width="3"/>${D.su2.map(([a,c])=>`<circle cx="${x(a)}" cy="${y(c)}" r="4.5" fill="#08090b" stroke="#eef0f4" stroke-width="2"/>`).join('')}<g font-size="13" fill="#b4bac5"><text x="${l}" y="${h-7}">0°</text><text x="${w-r}" y="${h-7}" text-anchor="end">16°</text><circle cx="${l+5}" cy="${41}" r="4" fill="#08090b" stroke="#eef0f4" stroke-width="2"/><text x="${l+17}" y="${46}">simulation it never saw</text></g><line id="lx" y1="${t-6}" y2="${h-b}" stroke="#22D3EE" stroke-width="1.5"/><circle id="lc" r="8" fill="#22D3EE"/><text id="lt" y="17" fill="#22D3EE" font-size="19" font-weight="700" text-anchor="end" x="${w-r}"></text></svg>`;box2.p=[x,y];mark()}
 function mark(){const[x,y]=box2.p,c=lift(A);$('lx').setAttribute('x1',x(A));$('lx').setAttribute('x2',x(A));$('lx').setAttribute('y1',y(c));$('lc').setAttribute('cx',x(A));$('lc').setAttribute('cy',y(c));$('lt').textContent=c.toFixed(3)}
 // ---- controls
 const inp=$('a');function set(a,from){A=Math.max(0,Math.min(16,a));if(!from)inp.value=A;inp.style.setProperty('--p',(17+(inp.clientWidth-34)*A/16)/Math.max(1,inp.clientWidth)*100+'%');$('n').textContent=A.toFixed(1)+'°';field();draw3();paint();if(box2.p)mark();if(calm)still()}
