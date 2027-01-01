@@ -1543,7 +1543,12 @@ const LIB=[
    "vortex shedding",
    "strouhal",
    "singing wire",
-   "behind a cylinder"
+   "behind a cylinder",
+   "power line",
+   "power lines",
+   "wires hum",
+   "hum in the wind",
+   "tall chimney"
   ],
   "b": "Behind a blunt shape like a cylinder, vortices peel off one side, then the other, over and over. That's a Kármán vortex street. It starts at a Reynolds number of about 47 for a cylinder. Each vortex pushes sideways as it leaves, and if that rhythm matches a natural frequency of the structure, the shaking builds up. It makes power lines sing, and it helped bring down three cooling towers at Ferrybridge in 1965. The spiral strips you see on tall chimneys are there to break the rhythm.",
   "s": [
@@ -2185,6 +2190,33 @@ const LIB=[
     "https://www.grc.nasa.gov/www/wind/valid/tutorial/spatconv.html"
    ]
   ]
+ },
+ {
+  "id": "golf",
+  "t": "Why golf balls have dimples",
+  "k": [
+   "golf",
+   "golf ball",
+   "golf balls",
+   "dimple",
+   "dimples",
+   "dimpled",
+   "tennis ball",
+   "football",
+   "drag of a sphere",
+   "drag crisis"
+  ],
+  "b": "Dimples make the air cling on. They trip the thin layer of air next to the ball into turbulence, and turbulent air follows the curve further around the back before it lets go. So the wake behind the ball shrinks, and with it the drag: a dimpled ball has about half the drag of a smooth one at golf speeds. The dimples cost a little extra friction, but on a round shape almost all the drag comes from the wake, so it's a great trade. Spin does the rest: a ball with backspin throws the air downwards and gets some lift.",
+  "s": [
+   [
+    "NASA: Drag of a sphere",
+    "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-of-a-sphere"
+   ],
+   [
+    "Scientific American: How do dimples help golf balls fly?",
+    "https://www.scientificamerican.com/article/how-do-dimples-in-golf-ba/"
+   ]
+  ]
  }
 ];
 const STOP=new Set('a an the of to in on at for and or is are was were be been it its this that these those what why how does do did can could would should i you your my me we with from by as about into than then there their them they which who whom whose when where will just so if not no yes any some more most very also really please tell explain define describe mean meaning difference between work works happen happens design small large big best choose good'.split(' '));
@@ -2196,7 +2228,7 @@ const idf=w=>Math.log(1+LIB.length/(1+(DF[w]||0)));
 function libSearch(q){const s=' '+q.toLowerCase().replace(/[-–]/g,' ')+' ',qt=[...new Set(toks(q))];
  return LIX.map(x=>{let sc=0;for(const[k,r]of x.keys)if(r.test(s))sc+=4+k.split(' ').length*2;
   for(const w of qt){if(x.title.has(w))sc+=2*idf(w);const n=x.body.filter(b=>b===w).length;if(n)sc+=Math.min(3,n)*.35*idf(w)}return{e:x.e,sc}}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc)}
-const AERO=/wing|lift|drag|flow|vort|\bair|aero|fly|flight|plane|aircraft|fluid|cfd|mesh|grid|turbul|pressure|mach|reynolds|tail|angle|stall|boundary|viscos|navier|stokes|euler|wind|jet|rocket|propel|thrust|shock|sonic|speed|glider|drone|helicopter|rotor|blade|nozzle|simulat|solver|equation|kutta|downwash|circulation|bernoulli|rans|\bles\b|\bdns\b|spalart|omega|epsilon|\by\+|separation|laminar|transition|delta|sweep|swept|polhamus|breakdown|suction|\bcp\b|\bcl\b|\bcd\b|coefficient|aoa|incidence|span|chord|airfoil|aerofoil|naca|fluent|ansys|openfoam|su2|tunnel|piv|vortexmind|you|your/;
+const AERO=/wing|lift|drag|flow|vort|\bair|aero|fly|flight|plane|aircraft|fluid|cfd|mesh|grid|turbul|pressure|mach|reynolds|tail|angle|stall|boundary|viscos|navier|stokes|euler|wind|jet|rocket|propel|thrust|shock|sonic|speed|glider|drone|helicopter|rotor|blade|nozzle|simulat|solver|equation|kutta|downwash|circulation|bernoulli|rans|\bles\b|\bdns\b|spalart|omega|epsilon|\by\+|separation|laminar|transition|delta|sweep|swept|polhamus|breakdown|suction|\bcp\b|\bcl\b|\bcd\b|coefficient|aoa|incidence|span|chord|airfoil|aerofoil|naca|fluent|ansys|openfoam|su2|tunnel|piv|vortexmind|you|your|\bballs?\b|dimple|golf|\bbirds?\b|geese|goose|feather|\bsail|kite|parachute|\bcars?\b|cycl|slipstream|chimney|power line|balloon|boomerang|frisbee|bridge|fan\b|gust|breeze/;
 const SIMPLE=/^(?:(?:so |ok |okay )?(?:what(?:'s| is| are)|define|explain|tell me about|describe|what does .* mean)\b)/;
 const FOLLOW=/\b(it|that|this one|those|them|again|more|simpler|example|why so|in simple|elaborate|go on|continue)\b|^(yes|yeah|yep|sure|please|no|nope|not really)\b/;
 const libText=e=>e.b+'\n\n*General aerodynamics, not one of my predictions.* Read more: '+e.s.map(([n,u])=>`[${n}](${u})`).join(', ');
@@ -2235,10 +2267,10 @@ async function routeAnswer(text){
  const lp=planLocal(text);if(lp){const r=runPlan(lp);await wait(600);if(r.length)return r.join('\n\n')+lost}
  const own=await localAnswer(text);if(own)return own+lost;                       // 1. the model answers itself: free, exact
  const s=text.toLowerCase().trim(),hits=libSearch(text),top=hits[0],follow=turns.length>1&&FOLLOW.test(s);
- if(top&&top.sc>=9&&(!hits[1]||top.sc>=hits[1].sc*1.6)&&SIMPLE.test(s)&&!follow&&!/\d/.test(s)){SKY.show('plane');await wait(500);return libText(top.e)} // 2. a clear "what is X": the checked library, free
+ if(top&&top.sc>=9&&(!hits[1]||top.sc>=hits[1].sc*1.6)&&SIMPLE.test(s)&&!follow&&!/\d/.test(s)){SKY.clip(text);SKY.show('plane');await wait(500);return libText(top.e)} // 2. a clear "what is X": the checked library, free
  if(!AERO.test(s)&&!(top&&top.sc>=6)&&!follow){await wait(300);return'That one\'s not for me, sorry. I\'m good with air: wings, vortices, tails, CFD and the physics behind them. Got something like that?'}
  if(!planned&&EP&&Date.now()>aiRest&&NEEDS.test(s)&&(OURS.test(s)||follow&&lastTail)&&!ABOUTOTHER.test(s)&&!/^why\b/.test(s)&&!(top&&top.sc>=10&&!/\d|tail|your|this wing/.test(s))){const r=await viaPlan(text,hits);if(r)return r}
- if(EP&&Date.now()>aiRest){SKY.show('plane');status('Thinking it through');try{const was=follow?libSearch(turns.filter(t=>t.role==='user').slice(-2,-1)[0]?.content||'')[0]:null; // "why does it…": keep the topic it points to
+ if(EP&&Date.now()>aiRest){SKY.clip(text);SKY.show('plane');status('Thinking it through');try{const was=follow?libSearch(turns.filter(t=>t.role==='user').slice(-2,-1)[0]?.content||'')[0]:null; // "why does it…": keep the topic it points to
   return await askFree(text,was&&was.sc>=4?[was,...hits.filter(x=>x.e.id!==was.e.id)]:hits)}catch(e){if(e.name==='AbortError')throw e}} // 3. the free AI, one round
  await wait(400);const alt=follow?libSearch((turns.filter(t=>t.role==='user').slice(-2,-1)[0]?.content||'')+' '+text)[0]:top;if(alt&&alt.sc>=4)return libText(alt.e);                  // 4. AI resting: the library
  return follow?'I can\'t go deeper on that one right now. I can still give you numbers on this wing, check a tail, or explain a term. Which one helps?':NOTHING}
@@ -2270,7 +2302,7 @@ async function ask(){const text=$('q').value.trim();if(!text||busy)return;
 }
 
 // start
-SKY.on(hud);if(matchMedia('(hover:hover)').matches)$('q').focus({preventScroll:true});setTimeout(()=>{const v=$('air');if(!still&&!navigator.connection?.saveData){v.preload='auto';v.src=v.dataset.src}},2500);
+SKY.on(hud);if(matchMedia('(hover:hover)').matches)$('q').focus({preventScroll:true});setTimeout(()=>{const v=$('air');if(!v.src&&!still&&!navigator.connection?.saveData){v.preload='auto';v.src=v.dataset.src}},2500);
 V.xv=1100;V.dS=12;V.dL=12;V.dB=12;drawSlice(12);drawLift(12);drawBack(12);
 (async()=>{sample=window.claude?await window.claude.use('sample').catch(()=>null):null;if(!sample)return;
  const lim=await sample.limits().catch(()=>null);if(lim&&!lim.tools)sample=null})();
