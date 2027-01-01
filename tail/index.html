@@ -4,7 +4,7 @@
 <meta name="description" content="Give VortexMind a tail and its exact dimensions. Its AI checks every wing angle and proposes the new dimensions that keep the wing's main vortex off it.">
 <meta name="theme-color" content="#020306"><link rel="icon" type="image/png" href="../icon.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://vortexmindai.github.io/tail/"><meta property="og:title" content="VortexMind Tail Consultant"><meta property="og:description" content="Give it a tail. Its AI proposes the dimensions that keep the vortex off it."><meta property="og:image" content="https://vortexmindai.github.io/tail/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+
 <style>
 :root{--bg:#020306;--ink:#eef1f8;--mute:#a9b2c6;--line:#22315f;--blue:#3563f2;--disp:"Inter Tight",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -35,12 +35,49 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;m
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#fix{min-height:112px;margin-top:14px}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:22px 40px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}#view{height:340px}}
+</style><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/vm.css"><script>document.documentElement.classList.add('js')</script>
+<style id="vm-skin">
+:root{--disp:var(--sans);--line:rgba(160,180,255,.13);--bg:#030409}
+body{font-family:var(--sans)}
+main{max-width:var(--max);padding:120px var(--pad) 40px}
+.ph{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 70px;align-items:end;margin-bottom:34px}
+.ph h1{font:600 clamp(44px,6vw,96px)/.95 var(--sans);letter-spacing:-.06em;margin:20px 0 0}
+.ph p{font-size:18px;color:var(--mute)}
+h2{font-family:var(--sans);letter-spacing:-.02em}
+button,.file,select{font-family:var(--sans);background:#0a0f20;border-color:var(--line2);transition:border-color .4s,background .4s,transform .5s var(--ease)}
+button:hover,.file:hover{border-color:rgba(143,176,255,.6)}
+[aria-pressed=true]{background:#f3f5fb;border-color:#f3f5fb;color:#05060c}
+.grid{gap:0;border:1px solid var(--line);border-radius:4px;background:linear-gradient(180deg,rgba(14,20,40,.5),rgba(5,7,14,.5));position:relative}
+.grid>div:first-child{padding:18px;min-width:0}.grid>div:last-child{padding:20px 22px;border-left:1px solid var(--line)}
+#view{border-radius:3px;box-shadow:inset 0 0 0 1px var(--line)}
+.cams button{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;min-height:36px;background:rgba(3,4,9,.6);backdrop-filter:blur(8px)}
+.cams [aria-pressed=true]{background:#f3f5fb;color:#05060c}
+#say{font:600 clamp(24px,2.6vw,34px)/1.15 var(--sans);letter-spacing:-.035em}
+#opts button{border-radius:4px;transition:transform .6s var(--ease),border-color .4s,background .4s}#opts button:hover{transform:translateY(-3px)}
+#opts button:first-child{background:linear-gradient(120deg,#3563f2,#22a6ee);border-color:transparent}
+#opts b{font-family:var(--sans);letter-spacing:-.02em}
+.g h3{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue2)}
+.d,.f{font-size:14px}.n{background:#070b18;border-color:var(--line2);border-radius:6px}.n input{font-family:var(--mono);font-weight:500;font-size:14px}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:#1d2746}input[type=range]::-moz-range-track{height:3px;background:#1d2746}
+input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7.5px;box-shadow:0 0 0 4px rgba(79,125,255,.25);transition:transform .3s var(--ease)}input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+#strip button{border-radius:2px;transition:transform .4s var(--ease)}#strip button:hover{transform:translateY(-3px)}
+.ends,.f span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#play{background:#f3f5fb;color:#05060c;border-color:#f3f5fb}
+.notes{border-top:0;margin-top:60px;padding-top:0;gap:0 60px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.notes>div{padding:28px 0;border-top:1px solid var(--line)}
+.notes h2{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue2);margin-bottom:12px}
+@media(max-width:860px){.notes{grid-template-columns:minmax(0,1fr)}main{padding-top:96px}.ph{grid-template-columns:minmax(0,1fr)}.grid>div:last-child{border-left:0;border-top:1px solid var(--line)}.grid>div:first-child{padding:12px}}
 </style></head><body><style id="site">.top-nav{max-width:1280px;margin:auto;padding:18px max(16px,3vw) 0;display:flex;align-items:center;justify-content:space-between}.top-nav a{display:flex;align-items:center;gap:10px;color:#eef1f8;text-decoration:none;font:600 19px "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}.top-nav img{width:34px;height:34px}.top-nav .back{font:500 15px Inter,system-ui,sans-serif;color:#c3cbdc;letter-spacing:0}.top-nav a:hover{color:#fff}.top-nav a:focus-visible{outline:3px solid #22d3ee;outline-offset:4px;border-radius:10px}</style>
-<nav class="top-nav"><a href="../"><img src="../logo.svg" alt="">VortexMind</a><a class="back" href="../">Back to the flow predictor</a></nav>
+<div class="vm-progress"></div>
+<nav class="vm-nav" aria-label="Main"><div class="wrap"><a class="vm-mark" href="../"><img src="../logo.svg" alt="">VortexMind</a>
+<ul class="vm-links"><li><a href="../#try">Predictor</a></li><li><a href="./" aria-current="page">Tail Consultant</a></li><li><a href="../ask/">Ask</a></li><li><a href="../#results">Results</a></li></ul>
+<a class="btn btn-1 btn-sm" href="../ask/">Ask VortexMind<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+<button class="vm-burger" aria-label="Menu" aria-expanded="false"><i></i></button></div></nav>
+<div class="vm-menu"><small>Menu</small><a href="../#try">Predictor</a><a href="./">Tail Consultant</a><a href="../ask/">Ask VortexMind</a><a href="../#results">Results</a></div>
 <main>
-<h1>Design a tail the vortex misses</h1>
-<p>Enter your tail's exact dimensions or load your own part. VortexMind checks it against the wing's main vortex at every angle below and proposes the new dimensions that keep it clear.</p>
-<div class="grid"><div>
+<div class="ph"><div><span class="tag" data-r>Tail Consultant <b>/ Live</b></span><h1 class="sw">Design a tail the vortex&nbsp;misses.</h1></div>
+<p data-r>Enter your tail's exact dimensions or load your own part. VortexMind checks it against the wing's main vortex at every angle below and proposes the new dimensions that keep it clear.</p></div>
+<div class="grid" data-r="fade"><div>
 <div id="view"><canvas id="c" tabindex="0" role="img" aria-label="3D view of the wing, its vortex and the tail. Drag the tail to move it, drag elsewhere to turn the view."></canvas>
 <div class="cams"><button type="button" data-cam="3d" aria-pressed="true">3D</button><button type="button" data-cam="back">Back</button><button type="button" data-cam="side">Side</button><button type="button" data-cam="top">Top</button></div></div>
 <p id="say" aria-live="polite"></p><p id="dist"></p>
@@ -52,10 +89,18 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:24px;height:24px;m
 </div></div>
 <div class="notes"><div><h2>What the colours mean</h2><p>Red: that part of the tail is inside the vortex core. Orange: it is within the safety margin of about 10 cm around the vortex centre. Green: it is outside both. Grey: it can't be checked.</p><p style="margin-top:8px">The wing here is 1 m long from nose to back edge. Type your tail's dimensions for a wing of that size.</p></div>
 <div><h2>Where the numbers come from</h2><p>VortexMind's AI predicts the airflow at each angle, and the vortex is located in that prediction. It covers one wing, 1 m long, at Mach 0.2 and Reynolds number 1 million. Negative angles mirror the positive ones, because the wing is the same above and below.</p></div>
-<div><h2>How it was tested</h2><p>We gave it 10,080 random tails with random dimensions: flat, with a fin, V, T, twin fins and odd shapes. 3,068 were hit by the vortex. VortexMind caught every one, and none of its 16,815 proposals was hit. The judge was detailed airflow simulations from 5° to 16° and their mirrors. At angles the AI had never seen, its vortex centre was within 4.5 mm.</p></div>
+<div><h2>How it was tested</h2><p>We gave it <span data-n="tailsTested">10,080</span> random tails with random dimensions: flat, with a fin, V, T, twin fins and odd shapes. <span data-n="tailsHit">3,068</span> were hit by the vortex. VortexMind caught every one, and none of its <span data-n="proposals">16,815</span> proposals was hit. The judge was detailed airflow simulations from 5° to 16° and their mirrors. At angles the AI had never seen, its vortex centre was within <span data-n="vortexMm">4.5 mm</span>.</p></div>
 <div><h2>What it doesn't cover</h2><p>Angles from −4° to 4° and beyond 16°, tails more than 1.3 m from the nose, other wings and other speeds. Only the main vortex is checked. The simulations have no tail in them, so a final design still needs one with the tail in place. Over the wing and past 1.3 m, the swirl is drawn for illustration.</p></div>
 </div>
 </main>
+<footer class="vm-foot"><div class="wrap">
+<div class="cols"><div><a class="vm-mark" href="../"><img src="../logo.svg" alt="">VortexMind</a><p class="tl">Where AI meets fluid mechanics. Predicting the flow, not waiting for it.</p></div>
+<div><h4>Product</h4><ul><li><a href="../#try">Flow Predictor</a></li><li><a href="./">Tail Consultant</a></li><li><a href="../ask/">Ask VortexMind</a></li></ul></div>
+<div><h4>More</h4><ul><li><a href="../#results">Results</a></li><li><a href="https://karim-zahran.github.io">Karim El Zahran</a></li></ul></div></div>
+<div class="vm-word" aria-hidden="true">VortexMind</div>
+<div class="legal"><span>VortexMind · 2027</span><span>One swept wing · <span data-n="mach">Mach 0.2</span> · <span data-n="tailRange">5° to 16°</span></span></div>
+</div></footer>
+<script src="../assets/numbers.js"></script><script src="../assets/lenis.min.js"></script><script src="../assets/vm.js"></script>
 <script src="three.min.js"></script>
 <script>
 {
