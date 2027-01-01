@@ -381,7 +381,7 @@ $('q').oninput=()=>{if(!busy)$('send').disabled=!$('q').value.trim();$('q').styl
 $('stop').onclick=()=>ctl?.abort();
 const ERR={rate_limited:'Too many questions at once. Try again in a minute.',refused:'I can\'t answer that one.',upstream_error:'The connection dropped. Ask again.',empty_completion:'I had nothing to say to that. Try asking another way.',session_expired:'Please sign in to Claude again.',tools_unavailable:'This view can\'t run my model tools. Open the page in Claude on a computer.'};
 const AVGERR=window.VM_AVGERR||'1.8%';
-const PRIVATE="How I was built is not public. What I can tell you is what I cover: one swept wing, 1 m long, at Mach 0.2, in steady flow from −16° to 16°, with an average error of "+AVGERR+" across the whole flow at angles I had not seen. Give me an angle or a tail and I'll show you.";
+const PRIVATE="I keep that part to myself: how I was built isn't public. What I can tell you is where you can trust me. I know one swept wing, 1 m long, at Mach 0.2 in steady flow, from −16° to 16°. On angles I hadn't seen, I'm off by "+AVGERR+" on average across the whole flow. Want to test me? Give me an angle or a tail.";
 // ---------- built-in answers: used when no AI connection is available. Every number comes from the same tools.
 const EP=window.VM_ENDPOINT||null;
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms)),T0=()=>performance.now();
@@ -400,8 +400,8 @@ const OUT=/\bmach\b|supersonic|transonic|hypersonic|reynolds|(?:other|different|
 const CONCEPT=/\bwhy\b|what(?:'s| is| are| does| do| happens| causes| makes)|explain|how (?:does|do|is|are|can)|define|definition|meaning|difference between|tell me about|describe|compare|versus|\bvs\b|intuition|derive|equation/;
 async function localAnswer(raw){const s=raw.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2');const num=/\d/.test(s),concept=CONCEPT.test(s);
  if(/\btrain|\blearn(ed|t)?\b.*(from|on)|how (were|are|was|do|did) you (built|made|trained|work)|how does (it|vortexmind) work|what (model|method|algorithm|network|data)|dataset|neural|how many simulations|which (solver|cfd)|source code|\bcode\b|architecture/.test(s))return PRIVATE;
- if(/how (accurate|good|reliable|precise|sure)|accuracy|\berror\b|can i trust|how close/.test(s))return`On angles I had not seen, my average error across the whole flow is **${AVGERR}**, and the vortex centre lands within 4.7 mm. That holds for one swept wing at Mach 0.2, in steady flow from −16° to 16°. Give me an angle or a tail and I'll show you.`;
- if(OUT.test(s)&&!/tail/.test(s)){if(!num||concept&&!/vortexmind|you|your model|predict/.test(s))return null;return"That sits outside what I've learned. I know one swept wing, 1 m long, at Mach 0.2, in steady flow from −16° to 16°. Give me an angle, a position behind the wing, or a tail."}
+ if(/how (accurate|good|reliable|precise|sure)|accuracy|\berror\b|can i trust|how close/.test(s))return`Pretty close, on the wing I know. On angles I hadn't seen, I'm off by **${AVGERR}** on average across the whole flow, and I place the vortex centre within 4.7 mm. That's for one swept wing at Mach 0.2, in steady flow from −16° to 16°; outside that, don't take numbers from me. Want to try an angle or a tail?`;
+ if(OUT.test(s)&&!/tail/.test(s)){if(!num||concept&&!/vortexmind|you|your model|predict/.test(s))return null;return"I can't give you numbers for that one, and I'd rather say so than guess. I know one swept wing, 1 m long, at Mach 0.2 in steady flow, from −16° to 16°. Inside that, ask me for an angle, a spot behind the wing, or a tail."}
  let t=parseTail(s);const dims=t.distance_from_nose_mm!=null||t.height_mm!=null||t.span_mm!=null||t.dihedral_or_panel_angle_deg!=null;const tailish=(t.type&&(dims||/\bcheck|\bhit|\bclear|does the vortex|my tail|default/.test(s))&&!(concept&&!dims&&!/does the vortex|my tail/.test(s)))||(dims&&lastTail&&!/\bwhere\b|vortex (?:at|is)|is the vortex/.test(s)&&!concept);
  if(tailish){const base=lastTail&&!t.type?{...lastTail}:{};delete base.type;t={...base,...t,type:t.type||lastTail?.type||'flat'};
   let r;try{r=checkTail(t)}catch(e){return e.message.replace(/_mm/g,'').replace(/_/g,' ')}
@@ -409,25 +409,34 @@ async function localAnswer(raw){const s=raw.toLowerCase().replace(/(\d),(\d{3})/
   const hit=r.hit_by_core_at.length,close=r.inside_safety_margin_at.length,tn=r.tail.replace(/^(Flat|Tail|Twin)/,m=>m.toLowerCase());
   const hitA=AN.filter((a,i)=>a>0&&r.hit_by_core_at.includes(deg(a))),closeA=AN.filter(a=>a>0&&r.inside_safety_margin_at.includes(deg(a)));
   const fix=r.proposals_smallest_first.map(p=>p.change.replace(/ \(now ([^)]+)\)/,' instead of $1'));
-  const used=r.dimensions_you_gave.length?'':'\n\nI used the standard dimensions for a '+tn+'. Give me yours and I will check it again.';
-  if(r.clear_everywhere)return`Clear. Your ${tn} stays out of the vortex at every angle from 5° to 16°. The closest pass is at ${r.closest.angle}, with **${r.closest.spare_beyond_margin_mm} mm** to spare beyond the safety margin.`+used;
-  const head=hit?`The vortex core cuts through your ${tn} at **${listDeg(hitA)}**. At ${r.closest.angle} its centre passes ${r.closest.centre_distance_mm} mm from the tail.`:`No direct hit, but the vortex passes inside the safety margin at **${listDeg(closeA)}**.`;
-  const f=fix.length?`\n\nThe smallest fix: **${fix[0]}**.`+(fix.length>1?` Or ${fix.slice(1,3).join(', or ')}.`:'')+' Each one stays clear at every angle from 5° to 16°.':'';
-  return head+(hit&&close?` It is inside the margin at ${listDeg(closeA)} too.`:'')+f+used}
+  const used=r.dimensions_you_gave.length?'':'\n\nYou didn\'t give me dimensions, so I used standard ones for a '+tn+'. Send me yours and I\'ll run it again.';
+  if(r.clear_everywhere)return`You're clear. Your ${tn} stays out of the vortex at every angle from 5° to 16°. The closest it gets is at ${r.closest.angle}, and you still have **${r.closest.spare_beyond_margin_mm} mm** left on top of the safety margin.`+(r.closest.spare_beyond_margin_mm<10?' That\'s tight, so I\'d add a little more if you can.':'')+used;
+  const head=hit?`That one gets hit. The vortex core runs straight through your ${tn} at **${listDeg(hitA)}**, and at ${r.closest.angle} its centre is only ${r.closest.centre_distance_mm} mm from the tail.`:`No direct hit, but it's closer than I'd like: the vortex comes inside the safety margin at **${listDeg(closeA)}**.`;
+  const f=fix.length?`\n\nThe smallest change that fixes it: **${fix[0]}**.`+(fix.length>1?` You could also go for ${fix.slice(1,3).join(', or ')}. Any of them keeps you clear from 5° to 16°.`:' That keeps you clear from 5° to 16°.'):'';
+  return head+(hit&&close?` Even at ${listDeg(closeA)} it's inside the margin.`:'')+f+used}
  if(/vortex/.test(s)&&!/\bwhy\b|explain|cause|physics|reason|winglet|tip vortex/.test(s)&&(!concept||/as the angle|with (?:the )?angle|angle (?:goes|rises|increases)/.test(s))&&/move|moves|moving|go |goes|travel|change|climb|angle (?:goes|rises|increases)|as the angle/.test(s)){const x=lenAt(s,new RegExp(L+'(?:from|behind) the nose'))??1100;
   const r=vortexBehind({angles:[5,8,12,16],distance_from_nose_mm:x});if(!r.results)return r.note;await wait(700);const R=r.results;goBack(5,0);setTimeout(()=>goBack(16,2200,5),60);
-  return`As the angle rises, the vortex climbs and drifts inboard. ${x.toLocaleString('en')} mm from the nose its centre goes from **${R[0].height_above_wing_plane_mm} mm** above the wing plane at 5° to **${R[3].height_above_wing_plane_mm} mm** at 16°, while it moves in from ${R[0].out_from_centre_mm} to ${R[3].out_from_centre_mm} mm from the centre line. Its core radius goes from ${R[0].core_radius_mm} to ${R[3].core_radius_mm} mm.`}
+  return`It climbs, and it drifts towards the middle. Watch it ${x.toLocaleString('en')} mm from the nose: at 5° its centre is **${R[0].height_above_wing_plane_mm} mm** above the wing plane, and by 16° it's up at **${R[3].height_above_wing_plane_mm} mm**. Meanwhile it moves in from ${R[0].out_from_centre_mm} to ${R[3].out_from_centre_mm} mm from the centre line, and its core radius goes from ${R[0].core_radius_mm} to ${R[3].core_radius_mm} mm.`}
  const a=degNum(s);
- if(a!=null&&Math.abs(a)>16&&/lift|drag|flow|vortex|\bcl\b|\bcd\b|angle/.test(s))return'Beyond ±16° this wing is close to stall and the flow turns unsteady. That is outside what I have learned. Pick an angle from −16° to 16°.';
+ if(a!=null&&Math.abs(a)>16&&/lift|drag|flow|vortex|\bcl\b|\bcd\b|angle/.test(s))return'I stop at 16° either way. Past that this wing gets close to stall, the flow turns unsteady, and I\'d only be guessing. Pick anything up to 16° and I\'ll show you.';
  const why=/\bwhy\b|what makes|explain|how come|reason/.test(s);
- if(!why&&/vortex|where|position|core/.test(s)&&(a!=null||!concept&&/where/.test(s))){const x=lenAt(s,new RegExp(L+'(?:from|behind) the nose'))??1100;if(a==null)return'Give me an angle between 5° and 16°, and where behind the nose you want to look, between 1,000 and 1,300 mm.';
+ if(!why&&/vortex|where|position|core/.test(s)&&(a!=null||!concept&&/where/.test(s))){const x=lenAt(s,new RegExp(L+'(?:from|behind) the nose'))??1100;if(a==null)return'Happy to find it. Which angle, between 5° and 16°? And how far back from the nose: anywhere from 1,000 to 1,300 mm works.';
   const r=vortexBehind({angles:[a],distance_from_nose_mm:x});if(!r.results)return r.note;const v=r.results[0];if(!v.covered)return v.note+' Ask me about lift there instead, or pick an angle from 5° to 16°.';await wait(600);
-  return`At ${deg(a)}, ${x.toLocaleString('en')} mm from the nose, the core sits **${v.out_from_centre_mm} mm** out from the centre line and **${v.height_above_wing_plane_mm} mm** above the wing plane, with a core radius of ${v.core_radius_mm} mm. Keep any tail at least ${v.safety_margin_radius_mm} mm from that centre.`}
+  return`At ${deg(a)}, ${x.toLocaleString('en')} mm from the nose, you'll find its centre **${v.out_from_centre_mm} mm** out from the centre line and **${v.height_above_wing_plane_mm} mm** above the wing plane. The core itself is ${v.core_radius_mm} mm in radius, but I'd keep a tail at least ${v.safety_margin_radius_mm} mm away from that centre to be safe.`}
  if(a!=null&&(/lift|drag|\bcl\b|\bcd\b|flow|pressure|suction|force/.test(s)||s.trim().length<14)&&!(concept&&/\bwhy\b|explain/.test(s))){
-  const r=flowAt({angles:[a]}).results[0];if(!r.covered)return'Beyond ±16° this wing is close to stall and the flow turns unsteady. That is outside what I have learned. Pick an angle from −16° to 16°.';await wait(600);
-  return`At ${deg(a)}, the lift coefficient is **${r.lift_coefficient.toFixed(3)}** and the pressure drag coefficient ${r.pressure_drag_coefficient.toFixed(4)}.`}
+  const r=flowAt({angles:[a]}).results[0];if(!r.covered)return'I stop at 16° either way. Past that this wing gets close to stall, the flow turns unsteady, and I\'d only be guessing. Pick anything up to 16° and I\'ll show you.';await wait(600);
+  return`At ${deg(a)} you get a lift coefficient of **${r.lift_coefficient.toFixed(3)}**, and you pay for it with a pressure drag coefficient of ${r.pressure_drag_coefficient.toFixed(4)}. The flow there is on your screen now.`}
  return null}
-const NOTHING='Give me something to solve: a tail to check (type, distance from the nose, height, span), an angle for lift and flow, or a point behind the wing to locate the vortex. I can also explain the aerodynamics behind it.';
+const NOTHING="I'm not sure what you're after there. I can check a tail (tell me the type, how far back it is, how high and how wide), give you lift and drag at an angle, find the vortex behind the wing, or explain the aerodynamics. Where do you want to start?";
+// small talk, answered here: free, and friendlier than a refusal
+const TALK=[[/^(hi|hii+|hello|hey|hey there|yo|salam|marhaba|hola|bonjour|good (morning|afternoon|evening))( vortexmind| there)?$/,"Hey! What are you working on? I can check a tail against the vortex, give you lift at an angle, or just talk aerodynamics."],
+[/^(how are you|how's it going|how are you doing|what's up|sup)( today)?$/,"All good here, thanks. What are you working on?"],
+[/^(thanks|thank you|thx|ty|merci|shukran|thanks a lot|thank you so much|many thanks|great,? thanks|ok(ay)?,? thanks)( vortexmind)?$/,"Anytime. Want to try another angle, or change something on the tail?"],
+[/^(bye|goodbye|see you|see ya|good night)$/,"Good luck with it. Come back when you have something new to check."],
+[/^(ok|okay|cool|nice|great|wow|amazing|awesome|perfect|good|interesting|got it|i see)$/,"Good. Where do you want to go next?"],
+[/^(are you (a )?(real( person)?|human|an? (ai|bot|robot|person)|chatgpt|claude)|(is this|am i talking to) (a |an )?(real person|human|ai|bot|person|robot))$/,"I'm an AI, not a person. But the numbers I give you for this wing are my own predictions, and when I don't know something I'll tell you."],
+[/^(who are you|what are you|what is vortexmind|what's vortexmind|what can you do|what do you do|help|introduce yourself)$/,"I'm VortexMind, an AI that knows the air around one swept wing very well. Give me an angle and I'll tell you the lift and where the vortex goes. Give me a tail and I'll tell you if the vortex hits it, and what to change if it does. And if something in aerodynamics doesn't click, ask me about that too."]];
+const smallTalk=raw=>{const s=raw.toLowerCase().replace(/[’]/g,"'").replace(/[!?.…,\s]+$/,'').trim();for(const[r,a]of TALK)if(r.test(s))return a;return null};
 
 // ---------- who answers: the model's own tools (free), the checked library (free), or the free AI (only when needed)
 const LIB=[
@@ -445,7 +454,7 @@ const LIB=[
    "equal transit",
    "transit time"
   ],
-  "b": "A wing makes lift by turning the air that flows past it downward. Its shape and its angle to the flow speed the air up over the top and slow it underneath, so the pressure on top drops below the pressure underneath, and that pressure difference, summed over the surface, is the lift. Newton's and Bernoulli's explanations describe the same flow from two sides: the wing pushes air down, and the air pushes the wing up through that pressure difference. The popular \"equal transit time\" story, where air over the top must meet the air underneath at the back edge, is wrong: the air over the top actually arrives first.",
+  "b": "A wing holds you up by pushing air down. Its shape and its tilt make the air curve over the top, and air only follows a curve like that if the pressure near the surface drops. So you get lower pressure above, higher pressure below, and that difference, added up over the whole wing, is lift. The air speeds up over the top because it's flowing into that lower pressure. You may have heard that the air on top has to hurry so it meets the air underneath at the back edge. It's a popular story, but it's wrong: the air on top actually gets there first.",
   "s": [
    [
     "NASA: Equal transit theory",
@@ -463,7 +472,7 @@ const LIB=[
    "c_l",
    "coefficient of lift"
   ],
-  "b": "The lift coefficient, CL, packs everything about shape and angle into one number: L = ½ ρ V² S CL, where ρ is air density, V the speed and S the wing area. Because the dynamic pressure ½ ρ V² is divided out, the same CL describes a small model and the full-size wing at the same angle, Mach and Reynolds numbers. Below stall, CL rises roughly in a straight line with angle of attack; a thin airfoil gains about 0.11 per degree in theory, and a swept or low-aspect-ratio wing gains less.",
+  "b": "The lift coefficient, CL, is a fair way to compare wings. Lift depends on air density, speed and size, so you divide those out and what's left tells you how good the shape is at that angle: L = ½ ρ V² S CL, with ρ the air density, V the speed and S the wing area. That's why a small model and the real aircraft can share the same CL, as long as the angle, Mach number and Reynolds number match. Before stall, CL climbs in nearly a straight line as you tilt the wing. In theory a thin airfoil gains about 0.11 per degree; a swept or stubby wing gains less.",
   "s": [
    [
     "NASA: Lift coefficient",
@@ -485,7 +494,7 @@ const LIB=[
    "incidence",
    "pitch angle"
   ],
-  "b": "The angle of attack is the angle between the wing's reference line (usually the chord) and the oncoming air. It is not the same as the pitch attitude of the aircraft: a plane can point nose-up while descending, or level while climbing. Raising the angle of attack raises lift until the flow can no longer follow the upper surface, which is where stall begins.",
+  "b": "It's the angle between the wing and the air coming at it, usually measured from the chord line. People often mix it up with where the nose points, but they're different things: a plane can point its nose up while it's sinking, or fly level while it's climbing. Tilt the wing more and you get more lift, up to the point where the air can't follow the top surface any more. That's where stall begins.",
   "s": [
    [
     "NASA: Inclination effects on lift",
@@ -503,11 +512,11 @@ const LIB=[
    "critical angle",
    "deep stall"
   ],
-  "b": "A wing stalls when the boundary layer on the upper surface can no longer climb against the rising pressure towards the back edge and separates. Lift stops growing or drops, drag jumps, and the flow turns unsteady. On a conventional airfoil this typically happens around 15°. Sharp, highly swept wings behave differently: their leading-edge vortices keep lift rising to much higher angles, until the vortices themselves break down over the wing. A deep stall is a locked-in stalled state, often with the tail sitting in the wing's separated wake, so the pilot has little pitch authority left to recover.",
+  "b": "Stall is when the air gives up on following the top of the wing. The layer of air near the surface has to push against rising pressure on its way to the back edge, and if you tilt the wing too far it runs out of energy and peels away. Lift stops growing or drops, drag shoots up, and the flow gets unsteady. On an ordinary airfoil that typically happens around 15°. Sharp, highly swept wings play by other rules: the vortices along their front edges keep adding lift to much higher angles, until those vortices burst over the wing. A deep stall is the nasty version, where the tail sits in the stalled wing's wake and the pilot has little control left to bring the nose down.",
   "s": [
    [
     "Wikipedia: Stall",
-    "https://en.wikipedia.org/wiki/Stall_(fluid_dynamics)"
+    "https://en.wikipedia.org/wiki/Stall_%28fluid_dynamics%29"
    ],
    [
     "Luckring, The Aeronautical Journal (2019)",
@@ -527,7 +536,7 @@ const LIB=[
    "drag coefficient",
    "cd"
   ],
-  "b": "Drag has several sources. Skin friction comes from the viscous shear in the thin boundary layer next to the surface. Pressure (form) drag comes from the pressure imbalance between front and back, and it grows sharply when the flow separates. Induced drag is the price of making lift with a finite wing, because the tip vortices tilt the lift backwards. At high speed, wave drag from shock waves joins them. The drag coefficient is defined like the lift coefficient: D = ½ ρ V² S CD.",
+  "b": "Drag is everything that holds you back, and it comes from a few places. Skin friction is the air rubbing along the surface. Pressure drag comes from higher pressure at the front than at the back, and it jumps when the flow peels off. Induced drag is the price you pay for making lift with a wing that has tips. Go fast enough and shock waves add wave drag on top. Engineers wrap it all into one number the same way they do for lift: D = ½ ρ V² S CD.",
   "s": [
    [
     "NASA: What is drag?",
@@ -546,7 +555,7 @@ const LIB=[
    "span efficiency",
    "elliptical"
   ],
-  "b": "A finite wing leaks: high-pressure air underneath curls around the tips towards the low pressure on top. That rolls up into trailing vortices, which push the air behind and over the wing downward (the downwash). The downwash tilts the local flow, and with it the lift, slightly backwards, and the backward component is induced drag. It scales roughly as CL² divided by π times the aspect ratio times an efficiency factor, which is why gliders use long, slender wings. An elliptical lift distribution gives the least induced drag for a given span.",
+  "b": "It's the drag you pay for making lift. Below the wing the pressure is higher than above, so air sneaks around the tips and rolls up into two trailing vortices. Those vortices push the air around and behind the wing downward, which is called downwash. Because the wing now flies in air that's sinking a little, its lift leans slightly backwards, and that backward part is induced drag. It grows with CL² and shrinks with a longer span: roughly CL² / (π × aspect ratio × efficiency). That's why gliders have such long, slim wings. For a given span, an elliptical spread of lift costs you the least.",
   "s": [
    [
     "NASA: Induced drag coefficient",
@@ -569,7 +578,7 @@ const LIB=[
    "wake turbulence",
    "winglet"
   ],
-  "b": "Trailing vortices are the swirling tubes of air that stream from a lifting wing's tips. Their strength is tied directly to the lift, so they are strongest when an aircraft is heavy, slow and clean, as on approach. Behind large aircraft they can linger for a minute or more, which is why air traffic control spaces landings out. Winglets and careful span loading weaken their effect on drag, but any lifting wing sheds them.",
+  "b": "They're the two swirling tubes of air a wing leaves behind, one from each tip. You can't have lift without them, and the more lift each metre of wing makes, the stronger they are. So they're at their worst when an aircraft is heavy, slow and clean (flaps and gear up). Behind a big aircraft they can linger for a minute or more, which is why air traffic control keeps landings spaced out. Winglets and a careful spread of lift soften the drag they cause, but no lifting wing gets rid of them.",
   "s": [
    [
     "FAA: Wake turbulence",
@@ -595,7 +604,7 @@ const LIB=[
    "vortex move",
    "vortex climb"
   ],
-  "b": "On a sharp, highly swept wing, the flow cannot turn around the leading edge, so it separates there and rolls up into a strong spiral vortex above each side of the wing. The low pressure under that vortex core adds a large amount of extra lift, known as vortex lift, and lets the wing keep lifting at angles that would stall a conventional wing. As the angle rises, the vortices grow larger and stronger and move inboard, away from the leading edge. Concorde relied on exactly this for its low-speed, high-angle approach.",
+  "b": "Picture a sharp, highly swept wing tilted up into the air. The flow can't make the turn around that knife edge, so it lets go right there and rolls up into a tight spiral above each side of the wing. The pressure inside that spiral is very low, and it pulls the wing up. That bonus is called vortex lift, and it keeps the wing flying at angles that would stall an ordinary one. Tilt it further and the vortices get bigger and stronger and move inboard, away from the front edge. Concorde counted on exactly this for take-off and landing.",
   "s": [
    [
     "Luckring, The Aeronautical Journal (2019)",
@@ -616,7 +625,7 @@ const LIB=[
    "vortex lift estimate",
    "nonlinear lift"
   ],
-  "b": "Polhamus noticed that the leading-edge suction force a sharp wing loses when the flow separates is not lost at all: the vortex turns it to act normal to the wing. His analogy adds this rotated suction to the ordinary attached-flow lift, which gives CL = Kp sin α cos² α + Kv cos α sin² α. The first term is the potential-flow lift, the second the vortex lift, with Kp and Kv set by the wing's planform. It predicts the lift of slender delta wings remarkably well, right up to the point where the vortices break down.",
+  "b": "It's a neat shortcut from Edward Polhamus at NASA, in 1966. When air flows smoothly around a wing's front edge it pulls that edge forward, and that pull is called leading-edge suction. On a sharp wing the flow separates and the forward pull disappears. Polhamus's idea was that it isn't really lost: the vortex turns it upward, so it becomes lift. Add that to the normal lift and you get CL = Kp sin α cos² α + Kv cos α sin² α. The first part is ordinary lift, the second is vortex lift, and Kp and Kv depend on the wing's outline. For slender delta wings it works remarkably well, until the vortices break down.",
   "s": [
    [
     "Polhamus, NASA TN D-3767 (1966)",
@@ -637,7 +646,7 @@ const LIB=[
    "bursting",
    "vortex bursting"
   ],
-  "b": "Vortex breakdown is a sudden change in a vortex core: the fast axial flow along the core stalls, the core swells into a bubble or a spiral, and the flow behind it turns turbulent. On a delta wing, the breakdown point creeps forward from the wake over the wing as the angle of attack rises, and once it reaches the wing the vortex lift collapses and the flow becomes unsteady and asymmetric. A rising pressure along the core and strong swirl both push breakdown forward.",
+  "b": "It's when a tidy vortex suddenly falls apart. The air racing along its core slows to a stop, the core swells into a bubble or a corkscrew, and everything behind it turns turbulent. On a delta wing it starts behind the wing and creeps forward as you raise the angle. Once it's over the wing, you lose much of the vortex lift and the flow gets shaky and uneven. Two things bring it on: rising pressure along the core, and very strong swirl.",
   "s": [
    [
     "Nelson and Visser (1990)",
@@ -660,7 +669,7 @@ const LIB=[
    "curl",
    "rotation"
   ],
-  "b": "Vorticity is the local spin of a fluid element, mathematically the curl of the velocity. Circulation is vorticity summed over an area, equal to the line integral of velocity around its boundary. The Kutta-Joukowski theorem links them to lift: lift per unit span equals ρ V Γ, where Γ is the circulation around the airfoil. The Kutta condition, that the flow leaves a sharp trailing edge smoothly, fixes how much circulation a given airfoil at a given angle carries.",
+  "b": "Vorticity measures how fast a tiny bit of air is spinning; in maths, it's the curl of the velocity. Add up all that spin over an area and you get circulation, Γ, which is also what you get by walking a loop around the area and adding up the velocity along the way. Here's why it matters: lift per metre of span is ρ V Γ, the Kutta-Joukowski theorem. And what decides how much circulation a wing gets? The sharp back edge. The air has to leave it smoothly, and only one value of circulation lets that happen. That's the Kutta condition.",
   "s": [
    [
     "Wikipedia: Kutta-Joukowski theorem",
@@ -679,7 +688,7 @@ const LIB=[
    "starting vortex",
    "bound vortex"
   ],
-  "b": "In an inviscid fluid, a vortex line cannot simply end: it must close on itself or reach a boundary (Helmholtz), and the circulation around a loop moving with the fluid stays constant (Kelvin). For a wing, this explains the classic horseshoe picture: the bound vortex in the wing turns into the two trailing vortices at the tips, and the loop is closed far behind by the starting vortex left where the wing began to lift.",
+  "b": "They're two rules about how vortices behave when friction doesn't matter. Helmholtz: a vortex can't just stop in mid-air, it has to close into a loop or end at a boundary. Kelvin: the circulation around a loop that drifts with the air never changes. Put them together and you can picture a wing's wake as one big loop: a vortex bound to the wing, two trailing off the tips, and far behind, the starting vortex it left when it first began to lift.",
   "s": [
    [
     "Wikipedia: Helmholtz's theorems",
@@ -701,7 +710,7 @@ const LIB=[
    "momentum equation",
    "governing equations"
   ],
-  "b": "The Navier-Stokes equations are Newton's second law written for a fluid, together with conservation of mass (and of energy, for compressible flow). For each small parcel, the rate of change of momentum equals the pressure forces plus the viscous forces plus any body force: ρ Du/Dt = −∇p + μ∇²u + f, for a simple incompressible fluid. The nonlinear convection term, u·∇u, is what makes them hard: it lets eddies feed each other and produces turbulence. Whether smooth solutions always exist in 3D is still an open Millennium Prize problem.",
+  "b": "They're Newton's second law, written for a fluid. Take a tiny parcel of air: how quickly its motion changes depends on the pressure pushing it, the friction from its neighbours, and any outside force like gravity. For a simple incompressible fluid that reads ρ Du/Dt = −∇p + μ∇²u + f, alongside the rule that mass is conserved (and energy too, once the flow is compressible). The trouble is one term, u·∇u, where the flow carries itself along. It lets eddies feed other eddies, and that's where turbulence comes from. Nobody has even proven that smooth solutions always exist in 3D; there's a million-dollar prize waiting for whoever settles it.",
   "s": [
    [
     "NASA: Navier-Stokes equations",
@@ -719,7 +728,7 @@ const LIB=[
    "panel method",
    "vortex lattice"
   ],
-  "b": "Drop viscosity from Navier-Stokes and you get the Euler equations, which still capture shocks and vortices once they exist but no boundary layers. Assume in addition that the flow has no vorticity and it can be described by a single potential obeying Laplace's equation. Panel methods and the vortex-lattice method build on that: they are very fast and predict lift well for attached flow, but they cannot predict skin friction or separation on their own.",
+  "b": "Take Navier-Stokes, throw away friction, and you have the Euler equations. They still handle shocks, and they carry vortices along once those exist, but they have no boundary layers. Simplify once more by assuming the air has no spin, and the whole flow comes from one quantity, the potential, which obeys Laplace's equation. Panel methods and the vortex-lattice method are built on that. They're very fast and good at lift when the flow stays attached, but on their own they can't tell you about skin friction or separation.",
   "s": [
    [
     "NASA: Euler equations",
@@ -737,7 +746,7 @@ const LIB=[
    "laminar",
    "displacement thickness"
   ],
-  "b": "Because air sticks to a surface (the no-slip condition), a thin layer forms where the speed rises from zero at the wall to the outer flow speed. This boundary layer is where all the skin friction lives. It starts laminar and smooth, then at some point becomes turbulent, which raises friction but makes it much better at resisting separation. On a wing at Reynolds number of a few million, a turbulent layer is only about 2% of the chord thick at the back edge, yet it decides stall and much of the drag.",
+  "b": "Air sticks to a surface. Right at the wall its speed is zero, and a little way out it's at full speed; the thin layer in between is the boundary layer. It starts smooth (laminar) and at some point turns messy (turbulent). Turbulent means more friction, but the mixing brings in fresh energy, so it holds on to the surface much better. It's thin, only about 2% of the chord at the back edge at a Reynolds number of a few million, and yet it decides when you stall and a good part of your drag.",
   "s": [
    [
     "NASA: Boundary layer",
@@ -755,7 +764,7 @@ const LIB=[
    "viscous effects",
    "scale effect"
   ],
-  "b": "The Reynolds number, Re = ρ V L / μ, compares inertial forces to viscous ones. At low Re, as for insects or small models, viscosity dominates and boundary layers stay laminar and separate easily. At high Re, as for airliners with Re in the tens of millions, the flow is mostly inertial and boundary layers are turbulent. Matching Re between a wind-tunnel model and the real aircraft is one of the hardest problems in testing.",
+  "b": "It tells you which one is winning: the air's momentum or its stickiness. Re = ρ V L / μ, with L the size of the thing and μ the viscosity. For an insect or a small model the number is low, stickiness matters a lot, and the flow near the surface stays smooth but peels off easily. For an airliner it's in the tens of millions, momentum wins, and that layer is turbulent. That's also why wind tunnel testing is tricky: shrink the aircraft and you shrink the Reynolds number with it.",
   "s": [
    [
     "NASA: Reynolds number",
@@ -775,7 +784,7 @@ const LIB=[
    "shock wave",
    "sound barrier"
   ],
-  "b": "The Mach number is the flow speed divided by the local speed of sound. Below about Mach 0.3, density changes are small and air can be treated as incompressible. As Mach approaches 1, local pockets over the wing go supersonic and end in shock waves, raising drag sharply (the transonic drag rise); swept wings delay this. Above Mach 1, the aircraft carries shock waves with it, heard on the ground as a sonic boom.",
+  "b": "It's your speed compared with the speed of sound. Below about Mach 0.3, air barely gets squeezed, so you can treat its density as constant. Get closer to Mach 1 and patches of air over the wing go faster than sound even though the aircraft doesn't; they end in shock waves, and drag climbs steeply. Sweeping the wing puts that off. Go past Mach 1 and the aircraft drags its shock waves along with it, and what you hear on the ground is the sonic boom.",
   "s": [
    [
     "NASA: Mach number",
@@ -792,7 +801,7 @@ const LIB=[
    "why swept",
    "sweep angle"
   ],
-  "b": "Sweeping a wing means the air mostly \"feels\" the velocity component normal to the leading edge, which is lower than the flight speed. That delays the shock waves and drag rise of transonic flight, which is why airliners cruise with sweep of about 25° to 35°. The price is a lower lift-curve slope, a tendency for the tips to stall first, and spanwise flow in the boundary layer. Very high sweep with a sharp edge leads to the leading-edge vortex flow of delta wings.",
+  "b": "Mostly to fly fast without paying for it. A swept wing mainly feels the part of the air that hits its front edge head-on, and that part is slower than the flight speed. So shock waves and their drag show up later, which is why airliners are usually swept by about 25° to 35°. It's not free, though: you get a bit less lift per degree, air drifts along the wing towards the tips, and the tips like to stall first. Push the sweep really high with a sharp edge and you're in delta wing territory, where vortices do much of the lifting.",
   "s": [
    [
     "Wikipedia: Swept wing",
@@ -810,7 +819,7 @@ const LIB=[
    "energy cascade",
    "kolmogorov"
   ],
-  "b": "Turbulence is chaotic, three-dimensional, rotational flow with eddies over a wide range of sizes. Energy enters at the large eddies, is passed down to smaller and smaller ones (the energy cascade), and is finally turned into heat by viscosity at the smallest (Kolmogorov) scales. It mixes momentum and heat far faster than molecular viscosity alone, which is why turbulent boundary layers resist separation and why turbulence is so costly to simulate directly.",
+  "b": "Turbulence is air that has lost its manners: swirling, three-dimensional, never the same twice. Big eddies break into smaller ones, those into smaller ones still, and at the very bottom the tiniest eddies, at what's called the Kolmogorov scale, fade into heat. That's the energy cascade. All that stirring mixes things far better than smooth flow does, which is why a turbulent boundary layer clings to the wing longer. It's also why turbulence is so expensive to simulate: you'd have to follow every eddy, from the biggest to the smallest.",
   "s": [
    [
     "Wikipedia: Turbulence",
@@ -830,7 +839,7 @@ const LIB=[
    "discretisation",
    "discretization"
   ],
-  "b": "Computational fluid dynamics solves approximations of the flow equations on a computer. The space around the body is split into many small cells (the mesh); in the finite-volume method, mass, momentum and energy are balanced in each cell, and the resulting huge system is iterated until it converges. The answer is only as good as the mesh, the physical model (especially for turbulence) and the boundary conditions, so serious CFD is always checked with a mesh study and against experiments.",
+  "b": "CFD is a way to work out a flow on a computer. You chop the space around your shape into lots of small cells, the mesh. In the usual finite-volume approach you check that mass, momentum and energy balance in every cell, and keep correcting until nothing changes any more. What you get back is only as good as what you put in: the mesh, the turbulence model and the conditions at the edges. So don't trust a pretty picture on its own. Refine the mesh, and compare with an experiment when you can.",
   "s": [
    [
     "Wikipedia: Computational fluid dynamics",
@@ -852,7 +861,7 @@ const LIB=[
    "reynolds averaged",
    "urans"
   ],
-  "b": "These are three levels of how much turbulence a simulation resolves. DNS resolves every eddy down to the smallest, and is only affordable for simple flows at modest Reynolds numbers. LES resolves the large eddies and models the small ones, and is costly but captures unsteady separated flow well. RANS averages the flow in time and models all of the turbulence with a turbulence model, and is cheap enough for everyday design but weakest for massive separation. Hybrids such as DES and DDES use RANS near walls and LES away from them.",
+  "b": "They're three answers to one question: how much of the turbulence do you want to follow? DNS follows every eddy down to the smallest, so it's only affordable for simple, fairly slow or small flows. LES follows the big eddies and models the small ones; it costs a lot, but it's good at messy, unsteady flow. RANS works with the average flow and models all of the turbulence. That makes it cheap enough for everyday design, and weakest when the flow separates in a big way. Then there are mixes such as DES, which use RANS near the walls and LES further out.",
   "s": [
    [
     "Wikipedia: Large eddy simulation",
@@ -880,7 +889,7 @@ const LIB=[
    "k-epsilon",
    "turbulence model"
   ],
-  "b": "A RANS turbulence model supplies the extra stresses that averaging removes, usually through an eddy viscosity. Spalart-Allmaras solves one transport equation for it and was built for aerodynamic flows with attached or mildly separated boundary layers, which makes it a workhorse for wings. k-omega SST solves two equations and blends a near-wall k-omega model with an outer k-epsilon model, and is often preferred when separation matters. Neither is exact, and both are calibrated against experiments.",
+  "b": "When you average out turbulence, as RANS does, you lose its effect on the flow, and a turbulence model puts that back, usually as extra viscosity. Spalart-Allmaras does it with a single equation. It was made for aircraft, and it's a solid, cheap choice while the flow stays attached or only separates a little. k-omega SST uses two equations: one recipe near the wall (k-omega) that blends into another further out (k-epsilon). People often pick it when separation matters. Neither one is exact, and both were tuned against experiments.",
   "s": [
    [
     "Wikipedia: Spalart-Allmaras model",
@@ -905,7 +914,7 @@ const LIB=[
    "gci",
    "refinement"
   ],
-  "b": "The mesh must be fine where the flow changes quickly: near walls, at edges and along vortices. Near a wall, y+ measures the first cell's height in viscous units; resolving the viscous sublayer usually needs y+ around 1, while wall functions allow 30 or more. A mesh study runs the same case on three meshes of increasing density and checks that the key results settle; the Grid Convergence Index puts a number on the remaining error.",
+  "b": "You want small cells wherever the flow changes quickly: near walls, at edges, along vortices. Near a wall the number to watch is y+, which is how tall your first cell is, measured in the flow's own viscous units. To really capture the layer at the wall you need y+ around 1. If you use wall functions instead, aim for 30 or more. And how do you know the mesh is good enough? Run the same case on three meshes, each finer than the last, and see whether the answer settles. The Grid Convergence Index puts a number on the error that's left.",
   "s": [
    [
     "NASA: Examining spatial grid convergence",
@@ -927,7 +936,7 @@ const LIB=[
    "suction peak",
    "pressure distribution"
   ],
-  "b": "The pressure coefficient, Cp = (p − p∞) / (½ ρ V²), shows how much the local pressure differs from the free stream, in units of dynamic pressure. Cp = 1 at a stagnation point, 0 where the pressure equals the free stream, and negative where the flow speeds up and the pressure drops. Strongly negative values over a wing mark suction peaks, such as just behind the leading edge or under a leading-edge vortex.",
+  "b": "Cp tells you how far the pressure at a point is from the pressure in the open air, in a way you can compare between speeds: Cp = (p − p∞) / (½ ρ V²). It's 1 where the air comes to a dead stop, 0 where nothing has changed, and negative where the air has sped up and the pressure has dropped. When you see a strongly negative patch on top of a wing, that's suction, and it's doing the lifting. Look for it just behind the front edge, or under a leading-edge vortex.",
   "s": [
    [
     "Wikipedia: Pressure coefficient",
@@ -948,7 +957,7 @@ const LIB=[
    "why a tail",
    "longitudinal stability"
   ],
-  "b": "The horizontal tail keeps the aircraft stable and lets it trim in pitch. Because it sits behind the centre of gravity, a nose-up disturbance increases its angle of attack, and its extra lift pushes the nose back down. It works in the downwash and wake of the wing, so its effective angle is lower than the aircraft's, and if the wing's vortices or wake pass through it, its effectiveness can drop sharply. That is why tail placement relative to the wing's flow matters so much.",
+  "b": "The tail keeps the nose where you want it. Say a gust pushes the nose up: the tail, sitting behind the centre of gravity, meets the air at a steeper angle, makes more lift, and pushes the nose back down. It also lets you balance the aircraft at different speeds. But it lives behind the wing, in air that's already been pushed downward, so it feels a smaller angle than you'd expect. And if the wing's wake or a vortex runs through it, it can lose a lot of its grip. That's why where you put it matters so much.",
   "s": [
    [
     "Wikipedia: Longitudinal stability",
@@ -967,7 +976,7 @@ const LIB=[
    "smoke visualisation",
    "blockage"
   ],
-  "b": "A wind tunnel holds the model still and moves the air, which makes forces, pressures and the flow itself easy to measure. Balances measure forces, pressure taps measure the surface pressure, and particle image velocimetry (PIV) photographs seeded particles with lasers to map the velocity field. Walls, supports and a lower Reynolds number than in flight all bias the results, so tunnel data are corrected before they are compared with CFD or flight.",
+  "b": "Instead of moving the aircraft through the air, you hold a model still and blow the air past it. That makes everything easier to measure. A balance reads the forces, tiny holes in the surface read the pressure, and with PIV you light up small particles with a laser and photograph them to see how the air moves. It isn't perfect: the walls, the support and the smaller Reynolds number all nudge the results, so you correct for those before comparing with CFD or a real flight.",
   "s": [
    [
     "Wikipedia: Wind tunnel",
@@ -987,8 +996,8 @@ function libSearch(q){const s=' '+q.toLowerCase().replace(/[-–]/g,' ')+' ',qt=
   for(const w of qt){if(x.title.has(w))sc+=2*idf(w);const n=x.body.filter(b=>b===w).length;if(n)sc+=Math.min(3,n)*.35*idf(w)}return{e:x.e,sc}}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc)}
 const AERO=/wing|lift|drag|flow|vort|\bair|aero|fly|flight|plane|aircraft|fluid|cfd|mesh|grid|turbul|pressure|mach|reynolds|tail|angle|stall|boundary|viscos|navier|stokes|euler|wind|jet|rocket|propel|thrust|shock|sonic|speed|glider|drone|helicopter|rotor|blade|nozzle|simulat|solver|equation|kutta|downwash|circulation|bernoulli|rans|\bles\b|\bdns\b|spalart|omega|epsilon|\by\+|separation|laminar|transition|delta|sweep|swept|polhamus|breakdown|suction|\bcp\b|\bcl\b|\bcd\b|coefficient|aoa|incidence|span|chord|airfoil|aerofoil|naca|fluent|ansys|openfoam|su2|tunnel|piv|vortexmind|you|your/;
 const SIMPLE=/^(?:(?:so |ok |okay )?(?:what(?:'s| is| are)|define|explain|tell me about|describe|what does .* mean)\b)/;
-const FOLLOW=/\b(it|that|this one|those|them|again|more|simpler|example|why so|in simple|elaborate|go on|continue)\b/;
-const libText=e=>e.b+'\n\n*General aerodynamics, not a VortexMind prediction.* Source: '+e.s.map(([n,u])=>`[${n}](${u})`).join(', ');
+const FOLLOW=/\b(it|that|this one|those|them|again|more|simpler|example|why so|in simple|elaborate|go on|continue)\b|^(yes|yeah|yep|sure|please|no|nope|not really)\b/;
+const libText=e=>e.b+'\n\n*General aerodynamics, not one of my predictions.* Read more: '+e.s.map(([n,u])=>`[${n}](${u})`).join(', ');
 let aiRest=0; // time until which the free AI is resting (daily limit reached)
 function facts(s){const f=[],a=degNum(s.toLowerCase());
  if(a!=null&&Math.abs(a)<=16){const r=flowAt({angles:[a]}).results[0];f.push(`At ${deg(a)}: lift coefficient ${r.lift_coefficient.toFixed(3)}, pressure drag coefficient ${r.pressure_drag_coefficient.toFixed(4)}, on the cross-section 0.8 m behind the nose the strongest suction (Cp ${r.strongest_suction_over_wing_at_0p8m.Cp}) sits ${r.strongest_suction_over_wing_at_0p8m.out_from_centre_mm} mm out from the centre line.`);
@@ -997,18 +1006,20 @@ function facts(s){const f=[],a=degNum(s.toLowerCase());
  if(lastTail&&/tail|\bit\b|fix|clear|hit|stabili/.test(s)){try{const r=checkTail({...lastTail});f.push(`Last tail checked (${r.tail}, ${r.distance_from_nose_mm} mm from the nose, ${r.height_mm} mm up): ${r.clear_everywhere?'clear at every angle':'hit at '+(r.hit_by_core_at.join(', ')||'none')+'; inside the margin at '+(r.inside_safety_margin_at.join(', ')||'none')}. Smallest fixes: ${r.proposals_smallest_first.slice(0,3).map(p=>p.change).join('; ')||'none needed'}.`);const vb=vortexBehind({angles:[5,10,16],distance_from_nose_mm:Math.min(1300,Math.max(1000,r.distance_from_nose_mm))});if(vb.results)f.push(`Vortex centre at ${vb.distance_from_nose_mm} mm from the nose: `+vb.results.filter(v=>v.covered).map(v=>`${deg(v.angle)} ${v.out_from_centre_mm} mm out, ${v.height_above_wing_plane_mm} mm up`).join('; ')+'.')}catch{}}
  return f.join('\n')}
 async function askFree(q,hits){const h=turns.slice(-5,-1).map(t=>({r:t.role==='user'?'u':'a',c:String(t.content).slice(0,500)}));
- const body={q:q.slice(0,500),h,lib:hits.filter(x=>x.sc>=4).slice(0,2).map(x=>x.e.id),f:facts(q).slice(0,1500)};
+ const ql=q.toLowerCase(),alone=hits[0]?.sc>=4&&ql.trim().split(/\s+/).length>=5&&!FOLLOW.test(ql)&&!/\b(same|also|other|above|previous|earlier|then|instead|what about|how about|they|these|such|both|either|one|ones|here|there|still|too|but|you said|my)\b|^(and|so|or|but)\b/.test(ql);
+ const body={q:q.slice(0,500),h:alone?[]:h,lib:hits.filter(x=>x.sc>=4).slice(0,2).map(x=>x.e.id),f:facts(q).slice(0,1500)};
  const r=await fetch(EP,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ctl.signal});
  const j=await r.json().catch(()=>({}));if(j.fallback||!r.ok||!j.text){if(j.rest)aiRest=Date.now()+j.rest*1000;throw Object.assign(new Error('fallback'),{code:'fallback'})}
  return j.text}
 async function routeAnswer(text){
+ const talk=smallTalk(text);if(talk){await wait(300);return talk}
  const own=await localAnswer(text);if(own)return own;                       // 1. the model answers itself: free, exact
  const s=text.toLowerCase().trim(),hits=libSearch(text),top=hits[0],follow=turns.length>1&&FOLLOW.test(s);
  if(top&&top.sc>=9&&(!hits[1]||top.sc>=hits[1].sc*1.6)&&SIMPLE.test(s)&&!follow&&!/\d/.test(s)){await wait(500);return libText(top.e)} // 2. a clear "what is X": the checked library, free
- if(!AERO.test(s)&&!follow){await wait(300);return'I stay on aerodynamics: the flow, the vortex, your tail, CFD and the physics behind them. Ask me one of those.'}
+ if(!AERO.test(s)&&!follow){await wait(300);return'That one\'s not for me, sorry. I\'m good with air: wings, vortices, tails, CFD and the physics behind them. Got something like that?'}
  if(EP&&Date.now()>aiRest){status('Thinking it through');try{return await askFree(text,hits)}catch(e){if(e.name==='AbortError')throw e}} // 3. the free AI, one round
  await wait(400);const alt=follow?libSearch((turns.filter(t=>t.role==='user').slice(-2,-1)[0]?.content||'')+' '+text)[0]:top;if(alt&&alt.sc>=4)return libText(alt.e);                  // 4. AI resting: the library
- return follow?'I can\'t take that one further right now. Ask me for a number on this wing, a tail check, or what a term means.':NOTHING}
+ return follow?'I can\'t go deeper on that one right now. I can still give you numbers on this wing, check a tail, or explain a term. Which one helps?':NOTHING}
 
 async function ask(){const text=$('q').value.trim();if(!text||busy)return;
  busy=true;$('send').disabled=true;$('send').hidden=true;$('stop').hidden=false;$('q').value='';$('q').style.height='';add('user',text);
