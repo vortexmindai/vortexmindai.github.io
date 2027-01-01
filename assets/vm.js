@@ -96,7 +96,7 @@
   var isAsk = function (a) { return a && /(^|\/)ask\/$/.test(a.getAttribute('href') || '') && !a.hasAttribute('aria-current'); }, warm = false;
   function warmAsk(a) {
     if (warm) return; warm = true; var b = new URL(a.getAttribute('href'), location.href);
-    ['', 'live.css', 'scene.js', 'ask.js', 'engine.js', 'data.js', '../tail/three.min.js'].forEach(function (u) { var l = d.createElement('link'); l.rel = 'prefetch'; l.href = new URL(u + (!u || u.charAt(0) === '.' ? '' : '?v=2'), b).href; d.head.appendChild(l); });
+    ['', 'live.css', 'scene.js', 'ask.js', 'engine.js', 'data.js', '../tail/three.min.js'].forEach(function (u) { var l = d.createElement('link'); l.rel = 'prefetch'; l.href = new URL(u + (!u || u.charAt(0) === '.' ? '' : '?v=3'), b).href; d.head.appendChild(l); });
   }
   ['pointerover', 'focusin', 'touchstart'].forEach(function (t) { d.addEventListener(t, function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (isAsk(a)) warmAsk(a); }, { passive: true }); });
   d.addEventListener('click', function (e) {

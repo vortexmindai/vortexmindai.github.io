@@ -2,7 +2,7 @@
 window.VMScene=(function(){
 const q=matchMedia('(prefers-reduced-motion:reduce)').matches,PATH=window.VM_PATH,WING=window.VM_WING,cv=document.getElementById('sky'),air=document.getElementById('air'),root=document.documentElement;
 const small=()=>innerWidth<900,COL=['#ff5464','#ffb14a','#3ddc97'],ez=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
-const S={a:12,mode:'hero',think:0,thinkT:0,tail:null,plane:false,drawer:false};let R=null,api={},dirty=true,cb=()=>{};
+const S={a:12,mode:'hero',think:0,thinkT:0,tail:null,plane:false,drawer:false};let clip=null;const CLIPS=[[/golf|dimple|\bballs?\b|sphere/i,'golf.mp4','sq','Illustration: a smooth ball first, then one with dimples.'],[/geese|goose|\bbirds?\b|flock|feather|migrat/i,'geese.mp4','sq','Illustration: the air curling off each wing tip.'],[/power line|\bwires?\b|\bhum\b|\bsing(s|ing)?\b|karman|kármán|vortex street|shedding|strouhal|cylinder|chimney|bridge|cable/i,'wire.mp4','wd','Computed airflow behind a round wire.'],[/glider|sailplane|balsa|cent(re|er) of gravity|\bcg\b|static margin|paper plane/i,'glider.mp4','sq','Illustration: what moving the balance point forward does.'],[/./,'air.mp4','','Airflow predicted for the wing alone, at 11°. The plane is an illustration.']];let R=null,api={},dirty=true,cb=()=>{};
 const noop={to(a,ms,f){S.a=a;cb(a)},tail(){},mode(){},think(){},show(){},drawer(){},on(f){cb=f;f(S.a)},get a(){return S.a},ok:false};
 if(!window.THREE)return noop;
 try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){return noop}
@@ -74,5 +74,7 @@ api={ok:true,get a(){return S.a},state:S,
  to(a,ms=1200,from){if(tw)tw.on=false;const A=from==null?S.a:S.a,seq=from!=null&&Math.abs(from-S.a)>.5;const go=()=>{const A=S.a;tw=run(u=>{S.a=A+(a-A)*u;paint();cb(S.a)},ms)};if(seq){const A=S.a;tw=run(u=>{S.a=A+(from-A)*u;paint();cb(S.a);if(u===1)go()},600)}else go()},
  tail(o){if(!o){tailM.visible=false;T0=null;return}const z1=o.T.dz,same=T0&&T0.type===o.type&&T0.T.dx===o.T.dx&&JSON.stringify(T0.q)===JSON.stringify(o.q),z0=same?T0.z:tailM.visible&&T0?T0.z:z1+260;if(tz)tz.on=false;const fresh=!tailM.visible;if(!same){setShape(o)}T0.T=o.T;T0.z=z0;tailM.visible=true;tz=run(u=>{T0.z=z0+(z1-z0)*u;if(fresh)tm.opacity=Math.min(1,u*2);paint()},1300)},
  mode(m){S.mode=m;dirty=true},drawer(v){S.drawer=v;dirty=true},think(v){S.think=v},
+ // the picture follows the question
+ clip(s){const k=CLIPS.find(c=>c[0].test(s||''))||CLIPS[CLIPS.length-1];if(!air||q||clip===k)return;const was=clip;clip=k;const go=()=>{air.src=k[1];air.className=k[2];const c=document.getElementById('cap');if(c)c.textContent=k[3];if(S.plane)air.play().catch(()=>{})};if(S.plane&&was){air.style.opacity=0;setTimeout(()=>{go();air.style.opacity=''},650)}else go()},
  show(w){const v=w==='plane'&&air&&!q;if(v===S.plane)return;if(v&&!air.src)air.src=air.dataset.src;S.plane=v;S.pv=0;air.playbackRate=1;root.classList.toggle('plane',v);if(v){air.play().catch(()=>api.show('wing'));setTimeout(()=>{if(S.plane)S.pv=1},1400)}else setTimeout(()=>{if(!S.plane)air.pause()},1400)},
  on(f){cb=f;f(S.a)}};return api})();
