@@ -398,6 +398,7 @@ function parseTail(s){const t={};
 const OUT=/\bmach\b|supersonic|transonic|hypersonic|reynolds|(?:other|different|another|my own|new) wing|drone|helicopter|rotor|propeller|\bstall|sideslip|\byaw\b|rudder|noise|stress|fatigue|wind tunnel|ground effect/;
 async function localAnswer(raw){const s=raw.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2');await wait(500);
  if(/\btrain|\blearn(ed|t)?\b.*(from|on)|how (were|are|was|do|did) you (built|made|trained|work)|how does (it|vortexmind) work|what (model|method|algorithm|network|data)|dataset|neural|how many simulations|which (solver|cfd)|source code|\bcode\b|architecture/.test(s))return PRIVATE;
+ if(/how (accurate|good|reliable|precise|sure)|accuracy|\berror\b|can i trust|how close/.test(s))return`On angles I had not seen, my average error across the whole flow is **${AVGERR}**, and the vortex centre lands within 4.7 mm. That holds for one swept wing at Mach 0.2, in steady flow from −16° to 16°. Give me an angle or a tail and I'll show you.`;
  if(OUT.test(s)&&!/tail/.test(s))return"That sits outside what I've learned. I know one swept wing, 1 m long, at Mach 0.2, in steady flow from −16° to 16°. Give me an angle, a position behind the wing, or a tail.";
  let t=parseTail(s);const tailish=t.type||((t.height_mm!=null||t.span_mm!=null||t.dihedral_or_panel_angle_deg!=null)&&lastTail);
  if(tailish){const base=lastTail&&!t.type?{...lastTail}:{};delete base.type;t={...base,...t,type:t.type||lastTail?.type||'flat'};
