@@ -92,6 +92,23 @@
   }
   requestAnimationFrame(raf); onScroll();
 
+  // ---- opening Ask: the bar you press becomes the chat's own text box
+  var isAsk = function (a) { return a && /(^|\/)ask\/$/.test(a.getAttribute('href') || '') && !a.hasAttribute('aria-current'); }, warm = false;
+  function warmAsk(a) {
+    if (warm) return; warm = true; var b = new URL(a.getAttribute('href'), location.href);
+    ['', 'live.css', 'scene.js', 'ask.js', 'engine.js', 'data.js', '../tail/three.min.js'].forEach(function (u) { var l = d.createElement('link'); l.rel = 'prefetch'; l.href = new URL(u + (!u || u.charAt(0) === '.' ? '' : '?v=2'), b).href; d.head.appendChild(l); });
+  }
+  ['pointerover', 'focusin', 'touchstart'].forEach(function (t) { d.addEventListener(t, function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (isAsk(a)) warmAsk(a); }, { passive: true }); });
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!isAsk(a) || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var bar = a.querySelector('.pill') || (/\b(ask|btn)\b/.test(a.className) ? a : null);
+    d.querySelectorAll('[data-vt]').forEach(function (n) { n.style.viewTransitionName = ''; n.removeAttribute('data-vt'); });
+    if ('onpagereveal' in window) { var end = a.closest('.end'), h = end && end.querySelector('h2'); [[bar, 'vm-ask'], [h, 'vm-title']].forEach(function (x) { if (x[0]) { x[0].style.viewTransitionName = x[1]; x[0].setAttribute('data-vt', ''); } }); return; }
+    if (calm) return; e.preventDefault(); html.classList.add('vm-leave'); setTimeout(function () { location.href = a.href; }, 420);
+  });
+  addEventListener('pageshow', function () { html.classList.remove('vm-leave'); });
+
   // ---- mobile menu
   var bg = d.querySelector('.vm-burger');
   if (bg) bg.addEventListener('click', function () { var o = html.classList.toggle('vm-open'); bg.setAttribute('aria-expanded', o); if (lenis) o ? lenis.stop() : lenis.start(); });
