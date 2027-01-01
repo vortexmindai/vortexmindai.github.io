@@ -1,5 +1,8 @@
 // Every public number on the site lives here, once.
 // Pages show them through data-n="key" (text) or read window.VMN in scripts.
+// Brand: the one place to rename the product in the nav, footer and tab titles.
+// The logo is logo.svg (swap the file). Body copy: search-and-replace the name.
+window.VMB = { name: 'VortexMind', logo: 'logo.svg' };
 window.VMN = {
   avgErr: 4.0,                 // % average error across the whole airflow, hidden angles
   errByAngle: [[3, 4.48], [7, 6.09], [11, 3.92], [15, 1.53]], // [hidden angle deg, % error]
@@ -32,6 +35,9 @@ window.VMN = {
   };
   window.VMF = f;
   function fill() {
+    var B = window.VMB;
+    document.querySelectorAll('[data-brand]').forEach(function (e) { e.textContent = B.name; });
+    if (B.name !== 'VortexMind') document.title = document.title.replace(/VortexMind/g, B.name);
     document.querySelectorAll('[data-n]').forEach(function (e) {
       var k = e.getAttribute('data-n');
       if (k in f) e.textContent = f[k];
