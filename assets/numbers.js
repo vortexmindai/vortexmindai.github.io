@@ -4,15 +4,15 @@
 // The logo is logo.svg (swap the file). Body copy: search-and-replace the name.
 window.VMB = { name: 'VortexMind', logo: 'logo.svg' };
 window.VMN = {
-  avgErr: 4.0,                 // % average error across the whole airflow, hidden angles
-  errByAngle: [[3, 4.48], [7, 6.09], [11, 3.92], [15, 1.53]], // [hidden angle deg, % error]
-  vortexMm: 4.5,               // mm, vortex centre error at unseen angles
+  avgErr: 1.8,                 // % average error across the whole airflow, hidden angles
+  errByAngle: [[2.5, 3.07], [6.5, 1.50], [10.5, 1.51], [14.5, 1.01]], // [hidden angle deg, % error]
+  vortexMm: 4.7,               // mm, vortex centre error at unseen angles
   tailsTested: 10080,
-  tailsHit: 3068,
-  proposals: 16815,
+  tailsHit: 3144,
+  proposals: 16776,
   proposalsHit: 0,
   simHours: '1.3 to 4.6',      // one detailed simulation on a laptop
-  predSeconds: 0.04,           // one VortexMind prediction of the full 3D airflow
+  predSeconds: 0.02,           // one VortexMind prediction of the full 3D airflow
   mach: 0.2,
   reynolds: '1 million',
   angleMin: 0, angleMax: 16,
