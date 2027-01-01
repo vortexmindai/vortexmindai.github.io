@@ -9,13 +9,13 @@
 <meta property="og:image" content="https://vortexmindai.github.io/og.jpg">
 <link rel="icon" href="../icon.png">
 <title>Ask VortexMind</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/vm.css?v=3"><link rel="stylesheet" href="live.css?v=3">
-<link rel="preload" as="script" href="../tail/three.min.js"><link rel="preload" as="script" href="data.js?v=3"><link rel="preload" as="script" href="engine.js?v=3"><link rel="preload" as="script" href="scene.js?v=3"><link rel="preload" as="script" href="ask.js?v=3"><link rel="preload" as="script" href="../assets/vm.js?v=3">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap"><link rel="stylesheet" href="../assets/vm.css?v=4"><link rel="stylesheet" href="live.css?v=4">
+<link rel="preload" as="script" href="../tail/three.min.js"><link rel="preload" as="script" href="data.js?v=4"><link rel="preload" as="script" href="engine.js?v=4"><link rel="preload" as="script" href="scene.js?v=4"><link rel="preload" as="script" href="ask.js?v=4"><link rel="preload" as="script" href="../assets/vm.js?v=4">
 <script>
 window.VM_ENDPOINT=window.VM_ENDPOINT||'https://ask-vortexmind.karim-zahrann.workers.dev/';
 // the page glides in first, the 3D starts right after, so nothing stutters
 (function(){var on=0,dom=document.readyState!=='loading',ok=!('onpagereveal' in window);
-function go(){if(on||!dom||!ok)return;on=1;['../tail/three.min.js','data.js?v=3','engine.js?v=3','scene.js?v=3','ask.js?v=3','../assets/vm.js?v=3'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.body.appendChild(s)})}
+function go(){if(on||!dom||!ok)return;on=1;['../tail/three.min.js','data.js?v=4','engine.js?v=4','scene.js?v=4','ask.js?v=4','../assets/vm.js?v=4'].forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.body.appendChild(s)})}
 function free(){ok=true;go()}
 addEventListener('DOMContentLoaded',function(){dom=true;go()});setTimeout(free,2500);
 addEventListener('pagereveal',function(e){if(e.viewTransition){document.documentElement.classList.add('vt');e.viewTransition.finished.then(free,free)}else free()})})()

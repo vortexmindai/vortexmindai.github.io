@@ -180,12 +180,13 @@ function tailWords(r){const M=r.max_angle,hit=r.hit_by_core_at.length,close=r.in
 const NOTMINE="I can't give you numbers for that one, and I'd rather say so than guess. I know one swept wing, 1 m long, at Mach 0.2 in steady flow, from −16° to 16°. Inside that, ask me for an angle, a spot behind the wing, or a tail.";
 const OUT=/\bmach\b|supersonic|transonic|hypersonic|reynolds|(?:other|different|another|my own|new) wing|drone|helicopter|rotor|propeller|\bstall|sideslip|\byaw\b|rudder|noise|stress|fatigue|wind tunnel|ground effect/;
 const CONCEPT=/\bwhy\b|what(?:'s| is| are| does| do| happens| causes| makes)|explain|how (?:does|do|is|are|can)|define|definition|meaning|difference between|tell me about|describe|compare|versus|\bvs\b|intuition|derive|equation/;
+const ADVICE=/what (?:can|should|could|do|would) i\b|how (?:can|do|should|could) i\b|what (?:should|can) be|any (?:advice|ideas?|tips)|how to (?:fix|stop|avoid)/;
 async function localAnswer(raw){const s=raw.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2');const num=/\d/.test(s),concept=CONCEPT.test(s);
  const you=/\b(you|your|vortexmind|this (?:model|ai|site|tool)|it)\b/.test(s);
  if(/how (were|are|was|do|did) you (built|made|trained|created|work)|how does (it|vortexmind|this(?: ai| tool)?) work|how many (simulations|runs)|which (solver|cfd)[a-z ]* (you|vortexmind|behind)|source code|system prompt|your (instructions|prompt|rules)/.test(s)||you&&/\btrain(ed|ing)?\b|\blearn(ed|t)? .*(from|on)|neural|dataset|\bdata\b.*\b(you|your)\b|your data|(you|your|vortexmind).*(model|method|algorithm|network|solver|architecture|simulations|\bcode\b)|what (model|method|algorithm|network|solver).*(you|vortexmind|behind)/.test(s)&&!/should i|can i use|recommend|\bmy\b/.test(s))return PRIVATE;
  if(/(trust|rely|enough|safe|build|fly|skip).*(final|without|instead of) |final design/.test(s)&&/trust|rely|test|enough|without|skip/.test(s)&&!/\d/.test(s))return`No, don't skip the test. I'm good for getting you to the right layout quickly: on angles I hadn't seen I'm off by **${AVGERR}** on average, and I place the vortex centre within 4.7 mm. But I learned the flow without a tail in it, and only for one wing in steady flow. So use me to choose, then confirm the final design with the tail in place, in a wind tunnel or a full simulation.`;
  if(/how (accurate|good|reliable|precise|sure)|accuracy|\berror\b|can i trust|how close/.test(s))return`Pretty close, on the wing I know. On angles I hadn't seen, I'm off by **${AVGERR}** on average across the whole flow, and I place the vortex centre within 4.7 mm. That's for one swept wing at Mach 0.2, in steady flow from −16° to 16°; outside that, don't take numbers from me. Want to try an angle or a tail?`;
- if(OUT.test(s)&&!/tail/.test(s)){if(!num||concept&&!/vortexmind|you|your model|predict/.test(s))return null;return NOTMINE}
+ if(OUT.test(s)&&!/tail/.test(s)){if(!num||(concept||ADVICE.test(s))&&!/vortexmind|you|your model|predict/.test(s))return null;return NOTMINE}
  if(ABOUTOTHER.test(s)&&!/tail/.test(s)){if(num&&/lift|drag|vortex|\bcl\b|\bcd\b|flow/.test(s)&&/\d\s*(?:°|deg)|according to you|predict|your (?:model|number)/.test(s)&&!concept)return NOTMINE;if(num&&/\d\s*(?:°|deg)|according to you/.test(s)&&/lift|drag/.test(s)&&/what(?:'s| is) the/.test(s))return NOTMINE;return null}
  let t=parseTail(s);const askWhy=/^(?:so |but |and |ok )?why\b/.test(s);const dims=Object.keys(t).some(k=>k!=='type'&&t[k]!=null)||t.distance_from_nose_mm!=null||t.height_mm!=null||t.span_mm!=null||t.dihedral_or_panel_angle_deg!=null;const tailish=!askWhy&&((t.type&&(dims||/\bcheck|\bhit|\bclear|does the vortex|my tail (?:safe|ok|okay|fine)|default/.test(s))&&!(concept&&!dims&&!/does the vortex|my tail (?:safe|ok|okay|fine)/.test(s)))||(dims&&lastTail&&!/\bwhere\b|vortex (?:at|is)|is the vortex/.test(s)&&!concept));
  if(tailish){const base=lastTail&&!t.type?{...lastTail}:{};delete base.type;t={...base,...t,type:t.type||lastTail?.type||'flat'};
@@ -2245,7 +2246,8 @@ const clean=(t,n)=>String(t.content).replace(/\n\n\*General aerodynamics[\s\S]*$
 async function askFree(q,hits,res){
  const ql=q.toLowerCase(),alone=!res&&hits[0]?.sc>=4&&(ABOUTOTHER.test(ql)&&!FOLLOW.test(ql)||ql.trim().split(/\s+/).length>=5&&!FOLLOW.test(ql)&&!/\b(same|also|other|above|previous|earlier|then|instead|what about|how about|they|these|such|both|either|one|ones|here|there|still|too|but|you said|my)\b|^(and|so|or|but)\b/.test(ql));
  const h=alone?[]:past(500),f=(res?res.join('\n').replace(/\*\*/g,'').slice(0,1500):facts(q)).slice(0,1500);
- const j=await post({q:q.slice(0,500),h,lib:hits.filter(x=>x.sc>=4).slice(0,2).map(x=>x.e.id),f});
+ const ask=q=>post({q:q.slice(0,500),h,lib:hits.filter(x=>x.sc>=4).slice(0,2).map(x=>x.e.id),f});let j=await ask(q);
+ if(/^(?:sorry[,.]? )?i (?:can only|only) (?:help|answer)|^i can't help/i.test(j.text)&&AERO.test(ql))try{j=await ask('This is about aerodynamics: '+q)}catch(e){if(e.name==='AbortError')throw e} // turned away by mistake: ask once more
  if(!f)return j.text;                                                       // general question: nothing of ours to check against
  const k=onlyKnown(j.text,f+' '+q+' '+h.map(t=>t.c).join(' ')+' '+hits.slice(0,2).map(x=>x.e.b).join(' '));
  return k.cut&&k.text.length<j.text.length*.5?(res?res.join('\n\n'):k.text||NOTHING):k.text}
@@ -2260,6 +2262,7 @@ async function viaPlan(text,hits){status('Working out what to calculate');
  try{const p=await planAI(text);if(!p.steps.length)return null;const r=runPlan(p.steps);await wait(300);if(!r.length)return null;if(!/\bwhy\b|should|better|best|recommend|explain|which|think|worth|good|what if|how come|mean/i.test(text))return r.join('\n\n');
   status('Putting it into words');try{return await askFree(text,hits,r)}catch(e){if(e.name==='AbortError')throw e;return r.join('\n\n')}}catch(e){if(e.name==='AbortError')throw e;return null}}
 async function routeAnswer(text){
+ const bare=text.replace(/^\s*(?:(?:hey|hi|hello|ok|okay|so)[\s,]+)?vortex\s?mind\b[\s,.:;!-]*/i,'');if(/\w\W+\w/.test(bare))text=bare[0].toUpperCase()+bare.slice(1); // "VortexMind, my drone…" is a greeting, not a question about a vortex
  const talk=smallTalk(text);if(talk){await wait(300);return talk}
  let planned=false;const left=/tail|\bfins?\b/i.test(text)&&!ABOUTOTHER.test(text.toLowerCase())?unread(text):[]; // a dimension the simple reader missed: let the AI read it
  if(left.length&&EP&&Date.now()>aiRest&&!/^why\b/i.test(text)){planned=true;const r=await viaPlan(text,libSearch(text));if(r)return r}
